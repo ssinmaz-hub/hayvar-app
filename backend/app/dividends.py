@@ -177,7 +177,12 @@ def build_row(sec: Security, divs: list[tuple[date, float]], bars: list[tuple[da
             for basis in ("nominal", "usd"):
                 cell[f"tone_{basis}"] = tone([(cell[k] or {}).get(f"change_{basis}") for k in ("ebitda", "net_income")])
             fin.append(cell)
-    return {"symbol": sec.symbol, "name": clean_bist_name(sec.name or sec.symbol), "price": sec.last_price, "price_day": sec.last_price_date,
+    start = date(today.year - YEARS_BACK + 1, 1, 1)
+    wk = [(d, c) for d, c in bars if d >= start]
+    prices = [[d.isoformat(), round(c, 2)] for d, c in wk[::5]]      # haftalık kapanış (bölünmeye göre düzeltilmiş)
+    if wk and prices and prices[-1][0] != wk[-1][0].isoformat():
+        prices.append([wk[-1][0].isoformat(), round(wk[-1][1], 2)])
+    return {"symbol": sec.symbol, "prices": prices, "name": clean_bist_name(sec.name or sec.symbol), "price": sec.last_price, "price_day": sec.last_price_date,
             "currency": sec.reporting_currency or "TRY", "years": out_years,
             "paid_years": len(paid),
             "last_paid_year": max((o["year"] for o in out_years if o["yield"] is not None), default=None), "avg_yield": avg5, "avg_paid_yield": sum(paid) / len(paid) if paid else None,

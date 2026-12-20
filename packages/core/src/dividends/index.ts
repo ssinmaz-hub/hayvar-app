@@ -31,6 +31,8 @@ export interface QuarterlyBlock { year: number; reported: number[]; quarters: Qu
 export interface DividendRow {
   symbol: string; name: string | null; price: number | null; priceDay: ISODate | null;
   currency: string; years: DividendYear[]; paidYears: number; lastPaidYear: number | null;
+  /** haftalık kapanış [tarih, fiyat] (son 5 yıl, bölünmeye göre düzeltilmiş) */
+  prices: [ISODate, number][];
   avgYield: number; avgPaidYield: number | null; lastYield: number | null;
   financials: FinCell[]; ebitdaNote: string | null; quarterly: QuarterlyBlock;
 }
@@ -49,7 +51,7 @@ export function parseDividendList(raw: Record<string, any>): DividendList {
     asOf: raw.as_of, years: raw.years, source: raw.source, disclaimer: raw.disclaimer ?? '',
     rows: (raw.rows ?? []).map((r: any): DividendRow => ({
       symbol: r.symbol, name: r.name ?? null, price: r.price ?? null, priceDay: r.price_day ?? null,
-      currency: r.currency, paidYears: r.paid_years, lastPaidYear: r.last_paid_year ?? null, avgYield: r.avg_yield, avgPaidYield: r.avg_paid_yield ?? null,
+      currency: r.currency, paidYears: r.paid_years, prices: r.prices ?? [], lastPaidYear: r.last_paid_year ?? null, avgYield: r.avg_yield, avgPaidYield: r.avg_paid_yield ?? null,
       lastYield: r.last_yield ?? null, ebitdaNote: r.ebitda_note ?? null,
       years: r.years.map((y: any): DividendYear => ({
         year: y.year, yield: y.yield ?? null, total: y.total,

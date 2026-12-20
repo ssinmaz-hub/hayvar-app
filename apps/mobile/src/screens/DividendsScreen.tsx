@@ -4,11 +4,12 @@
  * Finansal hücrelerin rengi yıllık değişimin yönünü gösterir (yeşil artış, kırmızı düşüş).
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
   cellTone, compactMoney, compactUsd, qChange, qTone, type QMetric, type QuarterlyBlock, FeatureLockedError, formatMoney, formatPercent, formatTRDate, formatTRNumber,
   sortDividendRows, trendTint, type DividendList, type DividendRow, type DividendSort, type FinCell, type TrendBasis,
 } from '@hayvar/core';
+import { DividendDetail } from './DividendDetail';
 import { Card, Chip, Disclaimer, Notice, Segmented } from '../components/ui';
 import { colors, font, radius, space } from '../theme';
 import { providers } from '../services/data';
@@ -25,6 +26,7 @@ export function DividendsScreen() {
   const [state, setState] = useState<'loading' | 'ok' | 'locked' | 'error' | 'empty'>('loading');
   const [sort, setSort] = useState<DividendSort>('avg');
   const [basis, setBasis] = useState<TrendBasis>('usd');
+  const [selected, setSelected] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -49,6 +51,8 @@ export function DividendsScreen() {
     return [...ys].sort();
   }, [list]);
 
+  const detail = selected && list ? list.rows.find((x) => x.symbol === selected) : null;
+  if (detail && list) return <DividendDetail r={detail} onBack={() => setSelected(null)} disclaimer={list.disclaimer} />;
   if (state === 'loading') return <View style={st.center}><ActivityIndicator /></View>;
   if (state === 'locked') return <View style={st.pad}><Notice text="Temettü listesi mevcut planınızda yok." /></View>;
   if (state !== 'ok' || !list) {
@@ -86,7 +90,7 @@ export function DividendsScreen() {
             {[1, 2, 3, 4].map((q) => <Text key={q} style={[st.head, st.headQ, { width: W.qtr }]}>{qYear} · {q}. çeyrek{'\n'}ciro / FAVÖK / net kâr</Text>)}
             <Text style={[st.head, st.headQ, { width: W.ytd }]}>{ytdHead}{'\n'}geçen yılın aynı dönemine göre</Text>
           </View>
-          {rows.map((r) => <StockRow key={r.symbol} r={r} years={list.years} finYears={finYears} basis={basis} />)}
+          {rows.map((r) => <StockRow key={r.symbol} r={r} years={list.years} finYears={finYears} basis={basis} onOpen={() => setSelected(r.symbol)} />)}
         </View>
       </ScrollView>
       <Disclaimer text={list.disclaimer} />
@@ -99,12 +103,15 @@ export function DividendsScreen() {
   );
 }
 
-function StockRow({ r, years, finYears, basis }: { r: DividendRow; years: number[]; finYears: number[]; basis: TrendBasis }) {
+function StockRow({ r, years, finYears, basis, onOpen }: { r: DividendRow; years: number[]; finYears: number[]; basis: TrendBasis; onOpen: () => void }) {
   return (
     <View style={st.row}>
       <View style={[st.cell, { width: W.sym }]}>
-        <Text style={st.symbol}>{r.symbol}</Text>
+        <Pressable onPress={onOpen} accessibilityRole="link" accessibilityLabel={`${r.symbol} grafik sayfasını aç`}>
+          <Text style={[st.symbol, st.link]}>{r.symbol} ›</Text>
+        </Pressable>
         <Text style={st.name} numberOfLines={2}>{r.name ?? ''}</Text>
+        {r.price !== null ? <Text style={st.lastPrice}>Son fiyat {formatMoney(r.price, 'TRY', { decimals: 2 })}</Text> : null}
         <Text style={st.meta}>{r.paidYears}/{years.length} yıl · ort. {formatPercent(r.avgYield)}</Text>
         {r.lastPaidYear !== null && r.lastPaidYear < years[years.length - 1]! - 1
           ? <Text style={st.warnMeta}>Kaynakta son temettü kaydı {r.lastPaidYear}; sonrası eksik olabilir</Text> : null}
@@ -122,8 +129,14 @@ function StockRow({ r, years, finYears, basis }: { r: DividendRow; years: number
                   </Text>
                 ))}
                 {d.payments.length > 1 ? <Text style={st.meta}>{d.payments.length} temettü, ortalama</Text> : null}
+                {y === years[years.length - 1] && r.price !== null ? <Text style={st.lastPrice}>güncel fiyat {formatTRNumber(r.price, { decimals: 2 })}{r.priceDay ? ` (${formatTRDate(r.priceDay)})` : ''}</Text> : null}
               </>
-            ) : <Text style={st.none}>kayıt yok</Text>}
+            ) : (
+              <>
+                <Text style={st.none}>kayıt yok</Text>
+                {y === years[years.length - 1] && r.price !== null ? <Text style={[st.lastPrice, { textAlign: 'center' }]}>güncel fiyat {formatTRNumber(r.price, { decimals: 2 })}</Text> : null}
+              </>
+            )}
           </View>
         );
       })}
@@ -215,6 +228,8 @@ const st = StyleSheet.create({
   row: { flexDirection: 'row', backgroundColor: colors.card, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
   cell: { padding: space.s, justifyContent: 'center', borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.line },
   symbol: { fontSize: font.m, fontWeight: '800', color: colors.ink },
+  link: { color: colors.accent, textDecorationLine: 'underline' },
+  lastPrice: { fontSize: 11, fontWeight: '700', color: colors.ink, marginTop: 2 },
   name: { fontSize: 11, color: colors.muted },
   meta: { fontSize: 10, color: colors.muted, marginTop: 2 },
   yield: { fontSize: font.m, fontWeight: '800', color: colors.ink },

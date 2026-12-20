@@ -18,7 +18,7 @@ from . import analysis as A
 from . import analysts as AN
 from .config import ADMIN_TOKEN, CORS_ORIGINS
 from .db import SessionLocal, get_session, init_db
-from .ingest import fx_table
+from .ingest import ensure_prices, fx_table
 from .models import AnalystConsensus, FinancialFact, FxRate, Plan, PriceBar, Security, User
 
 
@@ -102,15 +102,23 @@ def _get_security(s: Session, symbol: str) -> Security:
     return x
 
 
+def _get_priced(s: Session, symbol: str) -> Security:
+    """Fiyatı istek üzerine yükleyerek (sembol dizinindeki her ABD hisse/ETF ve BIST kodu)."""
+    x = ensure_prices(s, symbol)
+    if x is None:
+        raise HTTPException(404, "Hisse bulunamadı")
+    return x
+
+
 @app.get("/api/securities/{symbol}")
 def get_security(symbol: str, s: Session = Depends(get_session)):
-    return _security_out(_get_security(s, symbol))
+    return _security_out(_get_priced(s, symbol))
 
 
 @app.get("/api/securities/{symbol}/prices")
 def get_prices(symbol: str, start: date | None = None, s: Session = Depends(get_session),
                _user=Depends(require_feature("prices"))):
-    x = _get_security(s, symbol)
+    x = _get_priced(s, symbol)
     stmt = select(PriceBar).where(PriceBar.security_id == x.id)
     if start:
         stmt = stmt.where(PriceBar.day >= start)

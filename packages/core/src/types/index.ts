@@ -124,6 +124,8 @@ export interface Quote {
   prevClose?: number;
   delayedMinutes?: number;
   source: string;
+  /** "last_trade": piyasa fiyatı yok; kullanıcının son alış/satış fiyatı (güncel değildir) */
+  kind?: 'market' | 'last_trade';
 }
 
 export interface FxSnapshot {
@@ -178,6 +180,8 @@ export interface HoldingView {
   fxBreakdown?: { localReturn: number; fxReturn: number };
   realReturnPct?: number | null;  // TÜFE'ye göre (yalnızca TL görünümünde)
   quoteAsOf: ISODateTime;
+  /** Fiyat piyasadan değil son işlemden geldiyse true */
+  priceIsLastTrade?: boolean;
 }
 
 export interface AllocationSlice {

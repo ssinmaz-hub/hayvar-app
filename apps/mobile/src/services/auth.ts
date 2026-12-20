@@ -29,7 +29,12 @@ export async function authenticate(reason = 'Hayvar\'ı açmak için doğrulayı
   return r.success;
 }
 
-export const confirmCritical = (what: string) => authenticate(`${what} için doğrulayın`);
+/**
+ * Kritik işlem onayı. Web'de cihaz doğrulaması (biyometri/cihaz şifresi) yoktur: orada ekranlardaki
+ * iki adımlı onay (önce özet, sonra ayrı onay düğmesi) yeterli sayılır.
+ */
+export const confirmCritical = async (what: string) =>
+  Platform.OS === 'web' ? true : authenticate(`${what} için doğrulayın`);
 
 /** Uygulama kilidi durumu. `enabled` false ise kilit hiç devreye girmez. */
 export function useAppLock(requested: boolean) {

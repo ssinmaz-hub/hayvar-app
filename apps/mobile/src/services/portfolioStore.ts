@@ -7,7 +7,8 @@
  *    dosya değiştirilirse çözmeyi başarısız kılar.
  *  - Yazma iki aşamalı: önce geçici dosya, sonra yer değiştirme. Yazma yarıda kesilirse
  *    açılışta geçici dosyadan kurtarılır.
- *  - Web'de (önizleme) depo yoktur; veriler yalnızca bellekte tutulur.
+ *  - Web'de tarayıcının IndexedDB'sine WebCrypto ile şifreli yazılır (webStore.ts); tarayıcı
+ *    izin vermezse veriler yalnızca bellekte tutulur ve `storageMode()` "memory" döner.
  */
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
@@ -15,6 +16,7 @@ import { aesDecryptAsync, aesEncryptAsync, AESEncryptionKey, AESKeySize, AESSeal
 import { File, Paths } from 'expo-file-system';
 import { utf8DecodeStrict, utf8Encode, type Portfolio } from '@hayvar/core';
 import { log } from './logger';
+import * as web from './webStore';
 
 const KEY_NAME = 'portfolio.aes.v1';
 const FILE_NAME = 'portfolio.v1.enc';
@@ -28,8 +30,23 @@ export interface StoredPortfolio {
   portfolio: Portfolio;
 }
 
-export const storageAvailable = Platform.OS !== 'web';
+const isWeb = Platform.OS === 'web';
+/** Yerel (native) şifreli depo var mı. Web için `storageMode()` kullanılır. */
+export const storageAvailable = !isWeb;
 let memory: StoredPortfolio | null = null;
+
+export type StorageMode = 'device' | 'browser' | 'memory';
+/** Veriler nerede tutuluyor: cihaz (şifreli dosya), tarayıcı (şifreli IndexedDB) veya yalnızca bellek. */
+export async function storageMode(): Promise<StorageMode> {
+  if (!isWeb) return 'device';
+  return (await web.available()) ? 'browser' : 'memory';
+}
+
+function parseRecord(text: string): StoredPortfolio {
+  const rec = JSON.parse(text) as StoredPortfolio;
+  if (rec.version !== 1 || !rec.portfolio?.transactions) throw new Error('bilinmeyen sürüm');
+  return rec;
+}
 
 async function getKey(create: boolean): Promise<AESEncryptionKey | null> {
   const hex = await SecureStore.getItemAsync(KEY_NAME, SS_OPTS);
@@ -44,7 +61,11 @@ const file = (name: string) => new File(Paths.document, name);
 
 export async function savePortfolio(portfolio: Portfolio): Promise<void> {
   const record: StoredPortfolio = { version: 1, savedAt: new Date().toISOString(), portfolio };
-  if (!storageAvailable) { memory = record; return; }
+  if (isWeb) {
+    memory = record;
+    if (await web.available()) await web.save(JSON.stringify(record));
+    return;
+  }
   const key = (await getKey(true))!;
   const sealed = await aesEncryptAsync(utf8Encode(JSON.stringify(record)), key, { additionalData: AAD });
   const bytes = await sealed.combined('bytes');
@@ -60,9 +81,7 @@ async function decrypt(f: File, key: AESEncryptionKey): Promise<StoredPortfolio>
   const plain = await aesDecryptAsync(sealed, key, { additionalData: AAD });
   const text = utf8DecodeStrict(plain);
   if (text === null) throw new Error('bozuk metin');
-  const rec = JSON.parse(text) as StoredPortfolio;
-  if (rec.version !== 1 || !rec.portfolio?.transactions) throw new Error('bilinmeyen sürüm');
-  return rec;
+  return parseRecord(text);
 }
 
 /**
@@ -71,7 +90,16 @@ async function decrypt(f: File, key: AESEncryptionKey): Promise<StoredPortfolio>
  * ve ana dosyadan yenidir. Geçemezse (yarım yazılmış) atılır ve ana dosya kullanılır.
  */
 export async function loadPortfolio(): Promise<StoredPortfolio | null> {
-  if (!storageAvailable) return memory;
+  if (isWeb) {
+    if (!(await web.available())) return memory;
+    try {
+      const text = await web.load();
+      return text ? parseRecord(text) : memory;
+    } catch (e) {
+      log.error('tarayıcı kaydı çözülemedi', { message: String(e) });
+      throw new StoreError('Tarayıcıdaki kayıt okunamadı.');
+    }
+  }
   const main = file(FILE_NAME);
   const tmp = file(TMP_NAME);
   if (!main.exists && !tmp.exists) return null;
@@ -101,7 +129,7 @@ export async function loadPortfolio(): Promise<StoredPortfolio | null> {
 /** Tüm yerel portföy verisini ve anahtarı siler. */
 export async function wipePortfolio(): Promise<void> {
   memory = null;
-  if (!storageAvailable) return;
+  if (isWeb) { if (await web.available()) await web.wipe(); return; }
   for (const n of [FILE_NAME, TMP_NAME]) { const f = file(n); if (f.exists) f.delete(); }
   await SecureStore.deleteItemAsync(KEY_NAME, SS_OPTS);
 }

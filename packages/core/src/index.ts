@@ -16,3 +16,5 @@ export * from './valuation';
 export * from './analysis';
 export * from './analysts';
 export * from './directory';
+export * from './backup';
+export * from './calendar';

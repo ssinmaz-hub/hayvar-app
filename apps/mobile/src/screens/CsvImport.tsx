@@ -16,6 +16,7 @@ import { colors, font, space } from '../theme';
 import { providers } from '../services/data';
 import { todayISO } from '../services/input';
 import { log } from '../services/logger';
+import { lookupSymbol } from '../services/directory';
 
 const FIELDS: ImportField[] = ['date', 'type', 'symbol', 'quantity', 'price', 'amount', 'commission', 'currency', 'name', 'assetClass'];
 const CLASSES: AssetClass[] = ['bist_equity', 'tefas_fund', 'us_etf', 'us_equity', 'gold', 'sukuk', 'bond', 'commodity'];
@@ -67,7 +68,7 @@ export function CsvImport({ base, onImported, onCancel }: {
   };
 
   const preview = useMemo(() => (csv && step === 'preview'
-    ? previewImport(csv, mapping, base, { today: todayISO(), numberLocale, dateOrder, assetClassOverrides: overrides })
+    ? previewImport(csv, mapping, base, { today: todayISO(), numberLocale, dateOrder, assetClassOverrides: overrides, lookup: lookupSymbol })
     : null), [csv, step, mapping, base, numberLocale, dateOrder, overrides]);
 
   const missing = missingRequired(mapping);

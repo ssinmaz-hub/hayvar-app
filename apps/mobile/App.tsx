@@ -71,7 +71,7 @@ export default function App() {
     body = <TransactionsScreen pf={pf} hidden={settings.hidden} />;
   } else if (tab === 'security') {
     body = <SecurityScreen lockEnabled={settings.lockEnabled} onLockChange={(v) => update({ lockEnabled: v })}
-      hasOwnData={!pf.isSample} onWipe={pf.wipe} />;
+      hasOwnData={!pf.isSample} onWipe={pf.wipe} portfolio={pf.portfolio} storage={pf.storage} onRestore={pf.restore} />;
   } else if (!data) {
     body = (
       <View style={st.center}>
@@ -90,6 +90,11 @@ export default function App() {
   return (
     <SafeAreaView style={st.root}>
       <StatusBar style="dark" />
+      {pf.storage === 'memory' && !pf.isSample && tab !== 'security' ? (
+        <Pressable onPress={() => setTab('security')} style={st.banner} accessibilityRole="button">
+          <Text style={st.bannerText}>Bu tarayıcı kalıcı kayda izin vermiyor; sayfa kapanınca veriler kaybolur. Yedek almak için dokunun.</Text>
+        </Pressable>
+      ) : null}
       <View style={{ flex: 1 }}>{body}</View>
       <View style={st.tabs} accessibilityRole="tablist">
         {TABS.map((t) => (
@@ -115,4 +120,6 @@ const st = StyleSheet.create({
   unlockText: { color: '#fff', fontWeight: '700' },
   err: { color: colors.down, textAlign: 'center', marginBottom: space.m },
   retry: { color: colors.accent, fontWeight: '700' },
+  banner: { backgroundColor: colors.warnBg, paddingHorizontal: space.l, paddingVertical: space.s },
+  bannerText: { color: colors.ink, fontSize: 12, fontWeight: '600' },
 });

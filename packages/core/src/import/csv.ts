@@ -234,6 +234,8 @@ export interface ImportOptions {
   dateOrder?: DateOrder;
   /** Kullanıcının bir sembol için seçtiği varlık sınıfı (tahmini geçersiz kılar) */
   assetClassOverrides?: Record<string, AssetClass>;
+  /** Sembol dizini: bilinen kodun adı, sınıfı ve para birimi (tahminden önce gelir) */
+  lookup?: (symbol: string) => { name: string; assetClass: AssetClass; currency: Currency } | null;
 }
 
 export interface ImportRow {
@@ -316,8 +318,14 @@ export function previewImport(csv: ParsedCsv, mapping: ColumnMapping, portfolio:
       if (existing) {
         row.guess = { assetClass: existing.assetClass, currency: existing.currency, confident: true, reason: 'Portföyde mevcut' };
       } else {
-        const g = guessInstrument(symbolRaw, ccy);
-        row.guess = overridden ? { assetClass: overridden, currency: ccy, confident: true, reason: 'Belirtilen sınıf' } : g;
+        const hit = overridden ? null : opts.lookup?.(symbolRaw) ?? null;
+        if (hit) {
+          row.guess = { assetClass: hit.assetClass, currency: hit.currency, confident: true, reason: 'Sembol listesinde' };
+          row.name ??= hit.name;
+        } else {
+          const g = guessInstrument(symbolRaw, ccy);
+          row.guess = overridden ? { assetClass: overridden, currency: ccy, confident: true, reason: 'Belirtilen sınıf' } : g;
+        }
       }
     }
 

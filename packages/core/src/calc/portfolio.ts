@@ -9,6 +9,7 @@ import type {
   AllocationSlice, CpiSeries, Currency, FxSnapshot, HoldingView, ISODate, Instrument, Portfolio,
   PortfolioSummary, Quote, ViewCurrency,
 } from '../types';
+import { formatTRDate } from '../format';
 import { ASSET_CLASS_LABEL } from '../types';
 import { buildPositions } from './positions';
 import { fxBreakdown, realReturnFromLots } from './returns';
@@ -24,6 +25,24 @@ export interface SummarizeOptions {
 export function convert(amount: number, from: Currency, to: ViewCurrency, fx: FxSnapshot): number {
   const tr = amount * fx.toTRY[from];
   return to === 'TRY' ? tr : tr / fx.toTRY.USD;
+}
+
+/**
+ * Piyasa fiyatı olmayan varlıklar için son alış/satış fiyatı (yalnızca bu varlıklar; nakit hariç).
+ * Sonuç `kind: "last_trade"` taşır; özet bunu güncel fiyat gibi göstermez, uyarı üretir.
+ */
+export function lastTradeQuotes(p: Portfolio, have: Iterable<string>): Quote[] {
+  const skip = new Set(have);
+  const last = new Map<string, Portfolio['transactions'][number]>();
+  for (const t of p.transactions) {
+    if ((t.type !== 'buy' && t.type !== 'sell') || !t.price || skip.has(t.instrumentId)) continue;
+    const prev = last.get(t.instrumentId);
+    if (!prev || t.date >= prev.date) last.set(t.instrumentId, t);
+  }
+  return [...last.values()].map((t) => ({
+    instrumentId: t.instrumentId, price: t.price!, currency: t.currency, asOf: `${t.date}T00:00:00Z`,
+    source: 'Son işlem fiyatı (piyasa fiyatı yok)', kind: 'last_trade' as const,
+  }));
 }
 
 export function summarizePortfolio(p: Portfolio, quotes: Quote[], fx: FxSnapshot, opts: SummarizeOptions): PortfolioSummary {
@@ -51,7 +70,9 @@ export function summarizePortfolio(p: Portfolio, quotes: Quote[], fx: FxSnapshot
     const q = quoteBy.get(pos.instrumentId);
     if (!inst) { warnings.push(`${pos.instrumentId}: varlık tanımı yok`); continue; }
     if (!q) { warnings.push(`${inst.symbol}: fiyat yok, değere katılmadı`); continue; }
-    if (now - Date.parse(q.asOf) > staleMs) warnings.push(`${inst.symbol}: fiyat eski (${q.asOf.slice(0, 10)})`);
+    if (q.kind === 'last_trade') {
+      warnings.push(`${inst.symbol}: güncel fiyat yok; son işlem fiyatı (${formatTRDate(q.asOf.slice(0, 10))}) kullanıldı`);
+    } else if (now - Date.parse(q.asOf) > staleMs) warnings.push(`${inst.symbol}: fiyat eski (${formatTRDate(q.asOf.slice(0, 10))})`);
 
     const valueNative = pos.quantity * q.price;
     const marketValue = convert(valueNative, q.currency, view, fx);
@@ -75,6 +96,7 @@ export function summarizePortfolio(p: Portfolio, quotes: Quote[], fx: FxSnapshot
       incomeNet,
       totalReturnPct: totalBase > 0 ? (unrealizedPnl + realized + incomeNet - accountFees) / totalBase : null,
       quoteAsOf: q.asOf,
+      ...(q.kind === 'last_trade' ? { priceIsLastTrade: true } : {}),
     };
     const viewCcy: Currency = view;
     if (q.currency !== viewCcy && pos.costNative > 0) {

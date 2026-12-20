@@ -75,6 +75,7 @@ export function PortfolioScreen({ data, hidden, onToggleHidden, onRefresh, refre
         <SectionTitle>Varlıklar</SectionTitle>
         {s.holdings.map((h) => {
           const parts = [`${formatPercent(h.weight)} ağırlık`];
+          if (h.priceIsLastTrade) parts.unshift('son işlem fiyatıyla (güncel değil)');
           if (h.fxBreakdown) parts.push(`yerel ${formatPercent(h.fxBreakdown.localReturn, { sign: true })} · kur ${formatPercent(h.fxBreakdown.fxReturn, { sign: true })}`);
           if (h.realReturnPct != null) parts.push(`reel ${formatPercent(h.realReturnPct, { sign: true })}`);
           return (

@@ -10,10 +10,12 @@
  */
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
-import { formatTRDateTime } from '@hayvar/core';
+import { formatTRDateTime, type Portfolio } from '@hayvar/core';
 import { Button, Card, Disclaimer, Notice, Row, SectionTitle } from '../components/ui';
 import { colors, font, space } from '../theme';
 import { biometricStatus, confirmCritical, LOCK_AFTER_MS } from '../services/auth';
+import type { StorageMode } from '../services/data';
+import { BackupPanel } from './BackupPanel';
 
 interface Permission {
   key: string;
@@ -36,8 +38,9 @@ const SESSIONS = [
   { id: 's2', device: 'iPad · Safari', lastSeen: '2026-12-15T19:42:00Z', current: false },
 ];
 
-export function SecurityScreen({ lockEnabled, onLockChange, hasOwnData, onWipe }: {
+export function SecurityScreen({ lockEnabled, onLockChange, hasOwnData, onWipe, portfolio, storage, onRestore }: {
   lockEnabled: boolean; onLockChange: (v: boolean) => void; hasOwnData: boolean; onWipe: () => Promise<void>;
+  portfolio: Portfolio; storage: StorageMode | null; onRestore: (p: Portfolio) => Promise<void>;
 }) {
   const [bio, setBio] = useState<{ enrolled: boolean; label: string } | null>(null);
   const [perms, setPerms] = useState(INITIAL_PERMISSIONS);
@@ -73,6 +76,7 @@ export function SecurityScreen({ lockEnabled, onLockChange, hasOwnData, onWipe }
   return (
     <ScrollView contentContainerStyle={st.wrap}>
       {msg ? <Notice tone="info" text={msg} /> : null}
+      <BackupPanel portfolio={portfolio} hasOwnData={hasOwnData} storage={storage} onRestore={onRestore} />
       <Card>
         <SectionTitle>Giriş</SectionTitle>
         <View style={st.switchRow}>
@@ -113,14 +117,14 @@ export function SecurityScreen({ lockEnabled, onLockChange, hasOwnData, onWipe }
 
       <Card>
         <SectionTitle>Verileriniz</SectionTitle>
-        <Row left="Portföy ve işlemler" right="Cihazda şifreli" tone="muted" />
+        <Row left="Portföy ve işlemler" right={storage === 'browser' ? 'Tarayıcıda şifreli' : storage === 'memory' ? 'Yalnızca bellekte' : 'Cihazda şifreli'} tone="muted" />
         <Row left="Kampanya bilgisi" right="Cihazda şifreli" tone="muted" />
         <Row left="Uygulama logları" right="Tutar ve kimlik maskeli" tone="muted" />
         {hasOwnData ? (
           <View style={st.wipe}>
             {confirmWipe ? (
               <>
-                <Text style={st.sub}>Tüm işlemleriniz bu cihazdan kalıcı olarak silinir. Önce İşlemler sekmesinden CSV yedeği alabilirsiniz.</Text>
+                <Text style={st.sub}>Tüm işlemleriniz bu cihazdan kalıcı olarak silinir. Önce yukarıdan yedek alabilirsiniz.</Text>
                 <View style={{ flexDirection: 'row', marginTop: space.s }}>
                   <Button label="Kalıcı olarak sil" kind="danger" onPress={wipe} />
                   <Button label="Vazgeç" kind="secondary" onPress={() => setConfirmWipe(false)} />

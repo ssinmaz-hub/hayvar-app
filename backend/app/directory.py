@@ -66,3 +66,20 @@ def write(path: Path = OUT) -> int:
     d = build()
     path.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace('],[', '],\n['), encoding="utf-8")
     return len(d["items"])
+
+
+_index: dict[str, list] | None = None
+
+
+def lookup(symbol: str) -> list | None:
+    """Gömülü dizinde kod: [pazar, kod, ad, tür] veya None (dosya yoksa da None)."""
+    global _index
+    if _index is None:
+        try:
+            items = json.loads(OUT.read_text(encoding="utf-8"))["items"]
+        except (OSError, ValueError, KeyError):
+            items = []
+        _index = {}
+        for r in items:
+            _index.setdefault(r[1], r)       # aynı kod iki pazarda varsa ilk (BIST) kalır
+    return _index.get(symbol.upper())

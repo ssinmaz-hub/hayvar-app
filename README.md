@@ -134,6 +134,19 @@ başlangıç listesi (`packages/core/fixtures/instruments.json`, ~11.800 kayıt)
 `python -m app.cli directory`. TEFAS fonları ve BIST'in tamamı henüz dizinde yok (kaynak
 bağlanınca eklenecek); listede olmayan kod elle girilebilir.
 
+## Veri saklama, yedek ve fiyat
+
+- **Saklama:** telefonda şifreli dosya (anahtar Keychain/Keystore'da). Web'de tarayıcının
+  IndexedDB'sine WebCrypto AES-GCM ile şifreli yazılır; anahtar tarayıcıda dışa aktarılamaz
+  olarak üretilir. Tarayıcı izin vermezse veriler yalnızca bellekte kalır ve üstte uyarı çıkar.
+- **Yedek:** Güvenlik sekmesi → "Yedekle ve geri yükle". Yedek JSON'dur (tutar içerir); web'de
+  kopyalanır veya indirilir, telefonda paylaşılır. Geri yüklemede yapı ve defter kuralları
+  denetlenir, özet gösterilir, onayla mevcut verinin yerine konur.
+- **Fiyatı olmayan varlık:** piyasa fiyatı bulunamazsa son alış/satış fiyatı kullanılır; satırda
+  "son işlem fiyatıyla (güncel değil)" ve üstte uyarı yazar.
+- **İstek üzerine fiyat:** backend, sembol dizinindeki bir kod ilk kez istendiğinde (ör. UPRO)
+  kaydı açar ve fiyatı Yahoo'dan yükler; 12 saatten eski fiyatı yeniler.
+
 ## Analist görüşleri
 
 `GET /api/securities/{sembol}/analysts` — plan özelliği `analyst_consensus` (varsayılan: Pro ve Pro+).

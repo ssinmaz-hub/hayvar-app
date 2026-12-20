@@ -10,7 +10,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  createHayvarApiProviders, createMockProviders, emptyPortfolio, summarizePortfolio, withFallback,
+  createHayvarApiProviders, createMockProviders, emptyPortfolio, lastTradeQuotes, summarizePortfolio, withFallback,
   type AlertRule, type CorporateEvent, type CpiSeries, type FxSnapshot, type MockData, type NewsItem, type Portfolio,
   type PortfolioSummary, type PricePoint, type Providers, type Quote, type ViewCurrency,
 } from '@hayvar/core';
@@ -18,7 +18,7 @@ import samplePortfolioJson from '@hayvar/core/fixtures/portfolio.json';
 import marketJson from '@hayvar/core/fixtures/market.json';
 import alertsJson from '@hayvar/core/fixtures/alerts.json';
 import { log } from './logger';
-import { loadPortfolio, savePortfolio, storageAvailable, wipePortfolio } from './portfolioStore';
+import { loadPortfolio, savePortfolio, storageAvailable, storageMode, wipePortfolio, type StorageMode } from './portfolioStore';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 const mock = createMockProviders(marketJson as unknown as MockData);
@@ -29,7 +29,7 @@ export const providers: Providers = API_URL
   ? withFallback(createHayvarApiProviders({ baseUrl: API_URL, headers: apiHeaders }), mock) : mock;
 /** Piyasa verisi örnek mi (backend bağlı değil)? */
 export const isMockMarket = !API_URL;
-export { storageAvailable };
+export { storageAvailable, type StorageMode };
 
 const SAMPLE = samplePortfolioJson as unknown as Portfolio;
 
@@ -43,6 +43,10 @@ export interface PortfolioState {
   apply: (fn: (p: Portfolio) => Portfolio) => Promise<void>;
   startOwn: () => Promise<void>;
   wipe: () => Promise<void>;
+  /** Yedekten gelen (doğrulanmış) portföyü mevcut verinin yerine koyar ve kaydeder. */
+  restore: (p: Portfolio) => Promise<void>;
+  /** Veriler nerede tutuluyor; null = henüz bilinmiyor */
+  storage: StorageMode | null;
 }
 
 export function usePortfolioState(): PortfolioState {
@@ -50,7 +54,9 @@ export function usePortfolioState(): PortfolioState {
   const [isSample, setIsSample] = useState(true);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [storage, setStorage] = useState<StorageMode | null>(null);
 
+  useEffect(() => { storageMode().then(setStorage).catch(() => setStorage('memory')); }, []);
   useEffect(() => {
     loadPortfolio()
       .then((rec) => { if (rec) { setPortfolio(rec.portfolio); setIsSample(false); } })
@@ -80,7 +86,14 @@ export function usePortfolioState(): PortfolioState {
     setIsSample(true);
   }, []);
 
-  return { portfolio, isSample, ready, error, apply, startOwn, wipe };
+  const restore = useCallback(async (p: Portfolio) => {
+    await savePortfolio(p);
+    setPortfolio(p);
+    setIsSample(false);
+    setError(null);
+  }, []);
+
+  return { portfolio, isSample, ready, error, apply, startOwn, wipe, restore, storage };
 }
 
 // ------------------------------------------------------------------ piyasa
@@ -139,6 +152,8 @@ export function useAppData(pf: PortfolioState) {
   const market = useMarketData(ids);
   const data: AppData | null = useMemo(() => (market.data ? {
     ...market.data,
+    // Piyasa fiyatı olmayan varlıklarda son işlem fiyatı (etiketli; özet uyarı üretir)
+    quotes: [...market.data.quotes, ...lastTradeQuotes(pf.portfolio, market.data.quotes.map((q) => q.instrumentId))],
     portfolio: pf.portfolio,
     isSample: pf.isSample,
     // TODO(alarm): kullanıcı alarmları şifreli depoya taşınacak; şimdilik örnek kurallar yalnızca örnek portföyde.

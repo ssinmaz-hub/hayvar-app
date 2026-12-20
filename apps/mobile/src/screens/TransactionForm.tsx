@@ -13,6 +13,7 @@ import {
   type AssetClass, type Currency, type DirectoryEntry, type FieldError, type Instrument, type Portfolio, type Transaction, type TransactionDraft, type TransactionType,
 } from '@hayvar/core';
 import { Button, Card, Chip, Field, Notice, SectionTitle } from '../components/ui';
+import { DateField } from '../components/DateField';
 import { colors, font, space } from '../theme';
 import { providers } from '../services/data';
 import { directory } from '../services/directory';
@@ -198,7 +199,7 @@ export function TransactionForm({ base, editing, onSave, onCancel }: {
 
       <Card>
         <SectionTitle>Ayrıntılar</SectionTitle>
-        <Field label="Tarih" value={date} onChangeText={setDate} placeholder="GG.AA.YYYY" keyboardType="numbers-and-punctuation" error={err('date')} />
+        <DateField label="Tarih" value={date} onChangeText={setDate} error={err('date')} max={todayISO()} />
         {isTrade ? (
           <>
             <Field label={instrument?.unit === 'gram' || instrument?.assetClass === 'gold' ? 'Miktar (gram)' : 'Adet'} value={qty} onChangeText={setQty}

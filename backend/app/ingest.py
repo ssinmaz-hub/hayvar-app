@@ -96,6 +96,32 @@ def load_prices(s: Session, security: Security) -> int:
     return len(bars)
 
 
+REFRESH_AFTER_HOURS = 12
+
+
+def ensure_prices(s: Session, symbol: str, now: datetime | None = None) -> Security | None:
+    """İstek üzerine fiyat: hisse veritabanında yoksa ve sembol dizinindeyse eklenir; fiyatı hiç
+    yüklenmemişse veya REFRESH_AFTER_HOURS'tan eskiyse Yahoo'dan yüklenir. Ağ hatasında eldeki
+    kayıt döner (yoksa None). Dizinde olmayan kod eklenmez (rastgele kayıt açılmasın)."""
+    from .directory import lookup
+    sym = symbol.upper()
+    sec_row = s.scalars(select(Security).where(Security.symbol == sym)).one_or_none()
+    if sec_row is None:
+        hit = lookup(sym)
+        if hit is None:
+            return None
+        sec_row = upsert_security(s, sym, hit[0], name=hit[2])
+        s.commit()
+    now = now or datetime.utcnow()
+    stale = sec_row.prices_updated_at is None or (now - sec_row.prices_updated_at).total_seconds() > REFRESH_AFTER_HOURS * 3600
+    if stale and sec_row.is_active:
+        try:
+            load_prices(s, sec_row)
+        except FetchError:
+            s.rollback()
+    return sec_row
+
+
 # ---------------------------------------------------------------- finansallar
 def _write_facts(s: Session, security: Security, rows: list[dict], fx: FxTable) -> int:
     rows = _add_derived(rows)

@@ -6,6 +6,7 @@
 import type { Currency, FxSnapshot, PricePoint, Quote } from '../types';
 import { parseValuation } from '../valuation';
 import { parseFairValue, parseHealth } from '../analysis';
+import { parseAnalysts } from '../analysts';
 import { FeatureLockedError, NotConnectedError, type DisclosureProvider, type FundamentalsProvider, type FundProvider, type FxProvider, type MacroProvider, type MarketDataProvider, type Providers } from './index';
 
 export interface HayvarApiOptions {
@@ -80,6 +81,7 @@ export function createHayvarApiProviders(o: HayvarApiOptions): Providers {
     getValuation: (id) => securityGet(id, 'valuation', 'multiples', (raw) => parseValuation(raw, SRC)),
     getFairValue: (id) => securityGet(id, 'fair-value', 'fair_value', (raw) => parseFairValue(raw, SRC)),
     getHealth: (id) => securityGet(id, 'health', 'health_score', (raw) => parseHealth(raw, SRC)),
+    getAnalysts: (id) => securityGet(id, 'analysts', 'analyst_consensus', (raw) => parseAnalysts(raw)),
   };
 
   const notYet = (p: string, w: string) => async () => { throw new NotConnectedError(p, w); };

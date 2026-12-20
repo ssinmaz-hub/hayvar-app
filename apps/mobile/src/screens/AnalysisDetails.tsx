@@ -6,7 +6,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
-  differenceText, formatPrice, formatTRDate, inputText, modelValueText, previousText, rangeText, ratingText, scoreText,
+  analystSourceLine, differenceText, formatPrice, ratingRows, targetRows, type AnalystConsensus, formatTRDate, inputText, modelValueText, previousText, rangeText, ratingText, scoreText,
   type FairValue, type FairValueModel, type Health, type HealthCategory,
 } from '@hayvar/core';
 import { Card, SectionTitle } from '../components/ui';
@@ -140,6 +140,46 @@ function CategoryRow({ c, open, onToggle }: { c: HealthCategory; open: boolean; 
   );
 }
 
+/** Üçüncü taraf analist özeti: kaynak ve tarih başlıkta; Hayvar'ın görüşü değildir. */
+export function AnalystDetails({ a }: { a: AnalystConsensus }) {
+  const rows = ratingRows(a);
+  const colorOf = { buy: colors.accent, hold: colors.muted, sell: colors.down } as const;
+  const targets = targetRows(a);
+  return (
+    <Card>
+      <SectionTitle>Analist görüşleri</SectionTitle>
+      <Text style={st.meta}>{analystSourceLine(a)}</Text>
+      <View style={[st.stack, { marginTop: space.s }]} accessibilityLabel={rows.map((r) => `${r.label} ${r.share}`).join(', ')}>
+        {rows.map((r) => r.count > 0 ? (
+          <View key={r.key} style={{ flex: r.count, backgroundColor: colorOf[r.key], height: 10 }} />
+        ) : null)}
+      </View>
+      <View style={st.legend}>
+        {rows.map((r) => (
+          <Text key={r.key} style={st.input}>
+            <Text style={{ color: colorOf[r.key], fontWeight: '800' }}>● </Text>{r.label} {r.share} ({r.count})
+          </Text>
+        ))}
+      </View>
+      {targets.length ? (
+        <View style={st.block}>
+          <Text style={st.h}>12 aylık fiyat beklentisi{a.target?.count ? ` · ${a.target.count} analist` : ''}</Text>
+          {targets.map((t) => (
+            <View key={t.label} style={st.tRow}>
+              <Text style={[st.input, { width: 80 }]}>{t.label}</Text>
+              <Text style={[st.input, { fontWeight: '700' }]}>{t.value}</Text>
+              <Text style={[st.meta, { flex: 1, textAlign: 'right' }]}>{t.diff}</Text>
+            </View>
+          ))}
+          {a.price != null ? <Text style={st.meta}>Son fiyat {formatPrice(a.price, a.priceCurrency)}{a.priceDay ? ` · ${formatTRDate(a.priceDay)}` : ''}</Text> : null}
+        </View>
+      ) : null}
+      {a.notes.map((n) => <Text key={n} style={st.note}>• {n}</Text>)}
+      <Text style={[st.meta, { marginTop: space.s }]}>{a.disclaimer}</Text>
+    </Card>
+  );
+}
+
 const st = StyleSheet.create({
   meta: { fontSize: 11, color: colors.muted, marginTop: 2 },
   hero: { marginVertical: space.s },
@@ -159,4 +199,7 @@ const st = StyleSheet.create({
   h: { fontSize: font.s, fontWeight: '700', color: colors.ink, marginBottom: 4 },
   track: { height: 6, backgroundColor: colors.line, borderRadius: 3, marginTop: 4, overflow: 'hidden' },
   fill: { height: 6, backgroundColor: colors.accent },
+  stack: { flexDirection: 'row', borderRadius: 5, overflow: 'hidden', backgroundColor: colors.line },
+  legend: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
+  tRow: { flexDirection: 'row', alignItems: 'baseline', paddingVertical: 2 },
 });

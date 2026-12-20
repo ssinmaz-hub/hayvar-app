@@ -23,6 +23,7 @@
 import type { CorporateEvent, CpiSeries, FxSnapshot, ISODate, NewsItem, PricePoint, Quote } from '../types';
 import type { Valuation } from '../valuation';
 import type { FairValue, Health } from '../analysis';
+import type { AnalystConsensus } from '../analysts';
 
 export interface MarketDataProvider {
   readonly name: string;
@@ -64,6 +65,8 @@ export interface FundamentalsProvider {
   getFairValue(instrumentId: string): Promise<FairValue | null>;
   /** Finansal sağlık skoru; plan kapalıysa FeatureLockedError("health_score"). */
   getHealth(instrumentId: string): Promise<Health | null>;
+  /** Üçüncü taraf analist özeti; veri yoksa null, plan kapalıysa FeatureLockedError("analyst_consensus"). */
+  getAnalysts(instrumentId: string): Promise<AnalystConsensus | null>;
 }
 
 export interface Providers {

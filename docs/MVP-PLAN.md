@@ -42,11 +42,12 @@ kullanır. Sunucu tarafında TS gerekirse (ör. alarm zamanlayıcısı) aynı pa
 1. ~~İşlem girişi ve içe aktarma~~ ✅
 2. ~~Hesaplama motoru: çarpanlar, model değeri, finansal sağlık skoru~~ ✅ — açık konular: çeyreklik/son 12 ay
    finansallar, sektör karşılaştırması, BIST için TL bazlı nakit akışı modeli, alarm: model değerine yaklaşma.
-3. **KAP ve TEFAS bağlantısı**: ağ izni ve kullanım şartları kontrolü gerekli.
-4. **TCMB EVDS**: resmî kur, TÜFE, politika faizi (API anahtarı gerekir).
-5. **Alarm zamanlayıcısı + push bildirimi** (expo-notifications).
-6. **Giriş sistemi, oturum yönetimi, plan ekranı**.
-7. **Claude ile açıklanabilir özet** (kaynak dışına çıkmayan, cümle başına kaynak numaralı).
+3. **Analist görüşleri kaynağı**: plan özelliği ve ekran hazır (`analyst_consensus`); lisanslı sağlayıcı seçilip bağlanacak.
+4. **KAP ve TEFAS bağlantısı**: ağ izni ve kullanım şartları kontrolü gerekli.
+5. **TCMB EVDS**: resmî kur, TÜFE, politika faizi (API anahtarı gerekir).
+6. **Alarm zamanlayıcısı + push bildirimi** (expo-notifications).
+7. **Giriş sistemi, oturum yönetimi, plan ekranı**.
+8. **Claude ile açıklanabilir özet** (kaynak dışına çıkmayan, cümle başına kaynak numaralı).
 
 ## Bilinen sınırlar
 

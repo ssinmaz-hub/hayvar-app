@@ -73,6 +73,8 @@ export function createMockProviders(d: MockData): Providers {
       const raw = d.health?.[id];
       return raw ? parseHealth(raw, 'Örnek veri') : null;
     },
+    // Analist görüşü örnek veride yoktur: gerçek şirketler için uydurma analist notu gösterilmez.
+    async getAnalysts() { return null; },
   };
   return { market, fundamentals, fx, funds, disclosures, macro };
 }

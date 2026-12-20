@@ -106,6 +106,28 @@ class MacroPoint(Base):
     value: Mapped[float] = mapped_column(Float)
 
 
+class AnalystConsensus(Base):
+    """Üçüncü taraf analist görüşlerinin bir tarihteki özeti (lisanslı kaynaktan içe aktarılır).
+
+    Hayvar'ın kendi değerlendirmesi değildir; kaynak ve tarih her zaman birlikte gösterilir.
+    """
+    __tablename__ = "analyst_consensus"
+    __table_args__ = (UniqueConstraint("security_id", "as_of", "source"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    security_id: Mapped[int] = mapped_column(ForeignKey("securities.id", ondelete="CASCADE"), index=True)
+    as_of: Mapped[date] = mapped_column(Date)
+    source: Mapped[str] = mapped_column(String(80))         # ör. "Finnhub", "LSEG"; lisans sahibi kaynak
+    buy: Mapped[int] = mapped_column(Integer, default=0)    # güçlü al dahil analist sayısı
+    hold: Mapped[int] = mapped_column(Integer, default=0)
+    sell: Mapped[int] = mapped_column(Integer, default=0)   # güçlü sat dahil
+    target_low: Mapped[float | None] = mapped_column(Float)
+    target_median: Mapped[float | None] = mapped_column(Float)
+    target_high: Mapped[float | None] = mapped_column(Float)
+    target_count: Mapped[int | None] = mapped_column(Integer)
+    target_currency: Mapped[str | None] = mapped_column(String(3))
+    imported_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
+
 # ---------------------------------------------------------------- üyelik / fiyatlandırma
 class Plan(Base):
     __tablename__ = "plans"

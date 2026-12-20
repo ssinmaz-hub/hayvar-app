@@ -15,10 +15,11 @@ from sqlalchemy.orm import Session
 from . import plans as P
 from . import valuation as V
 from . import analysis as A
+from . import analysts as AN
 from .config import ADMIN_TOKEN, CORS_ORIGINS
 from .db import SessionLocal, get_session, init_db
 from .ingest import fx_table
-from .models import FinancialFact, FxRate, Plan, PriceBar, Security, User
+from .models import AnalystConsensus, FinancialFact, FxRate, Plan, PriceBar, Security, User
 
 
 @asynccontextmanager
@@ -192,6 +193,17 @@ def get_health(symbol: str, s: Session = Depends(get_session), user=Depends(requ
     return out
 
 
+@app.get("/api/securities/{symbol}/analysts")
+def get_analysts(symbol: str, s: Session = Depends(get_session), user=Depends(require_feature("analyst_consensus"))):
+    """Analist görüşleri: Al/Tut/Sat dağılımı ve 12 aylık fiyat beklentisi aralığı; kaynak ve tarihle."""
+    x = _get_security(s, symbol)
+    row = s.scalars(select(AnalystConsensus).where(AnalystConsensus.security_id == x.id)
+                    .order_by(AnalystConsensus.as_of.desc()).limit(1)).first()
+    if row is None:
+        raise HTTPException(404, "Bu hisse için analist verisi yok")
+    return AN.present(x, row)
+
+
 # ---------------------------------------------------------------- kurlar
 @app.get("/api/fx/latest")
 def fx_latest(s: Session = Depends(get_session)):
@@ -260,6 +272,20 @@ class PlanIn(BaseModel):
     is_active: bool | None = None
 
 
+class AnalystIn(BaseModel):
+    symbol: str
+    as_of: date
+    source: str
+    buy: int = 0
+    hold: int = 0
+    sell: int = 0
+    target_low: float | None = None
+    target_median: float | None = None
+    target_high: float | None = None
+    target_count: int | None = None
+    target_currency: str | None = None
+
+
 class UserIn(BaseModel):
     email: str
     name: str | None = None
@@ -284,6 +310,33 @@ def admin_set_cell(plan_key: str, feature_key: str, body: CellIn, s: Session = D
     except Exception:
         raise HTTPException(404, "Plan veya özellik bulunamadı")
     return P.matrix(s)
+
+
+@app.post("/api/admin/analysts", dependencies=[admin])
+def admin_import_analysts(rows: list[AnalystIn], s: Session = Depends(get_session)):
+    """Lisanslı kaynaktan gelen analist özetlerini içe aktarır (aynı hisse+tarih+kaynak güncellenir)."""
+    done, missing = 0, []
+    for r in rows:
+        if r.buy < 0 or r.hold < 0 or r.sell < 0 or not r.source.strip():
+            raise HTTPException(422, f"{r.symbol}: geçersiz satır")
+        lo, md, hi = r.target_low, r.target_median, r.target_high
+        if lo is not None and hi is not None and (lo > hi or (md is not None and not lo <= md <= hi)):
+            raise HTTPException(422, f"{r.symbol}: fiyat beklentisi aralığı tutarsız (en düşük ≤ medyan ≤ en yüksek)")
+        x = s.scalars(select(Security).where(Security.symbol == r.symbol.upper())).one_or_none()
+        if x is None:
+            missing.append(r.symbol)
+            continue
+        row = s.scalars(select(AnalystConsensus).where(AnalystConsensus.security_id == x.id,
+                        AnalystConsensus.as_of == r.as_of, AnalystConsensus.source == r.source)).one_or_none()
+        if row is None:
+            row = AnalystConsensus(security_id=x.id, as_of=r.as_of, source=r.source)
+            s.add(row)
+        for k in ("buy", "hold", "sell", "target_low", "target_median", "target_high", "target_count"):
+            setattr(row, k, getattr(r, k))
+        row.target_currency = r.target_currency.upper() if r.target_currency else None
+        done += 1
+    s.commit()
+    return {"imported": done, "unknown_symbols": missing}
 
 
 @app.post("/api/admin/features/{feature_key}/move", dependencies=[admin])

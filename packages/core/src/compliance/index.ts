@@ -31,9 +31,17 @@ const RULES: { code: string; re: RegExp; message: string }[] = [
   { code: 'rich', re: /zengin\s*ol|para\s*bas|pasif\s*gelir\s*garantisi/iu, message: 'Zenginlik vaadi içeremez.' },
 ];
 
-export function checkCopy(text: string): ComplianceIssue[] {
+/**
+ * Kaynaklı üçüncü taraf analist bölümünde izin verilen kurallar: "fiyat beklentisi/hedef fiyat"
+ * ifadesi yalnızca kaynağı ve tarihi yazılı analist özetinde geçebilir. Getiri vaadi, aciliyet
+ * ve yönlendirme kuralları orada da geçerlidir.
+ */
+export const ANALYST_SECTION_ALLOWED = ['valuation_call'] as const;
+
+export function checkCopy(text: string, opts: { allow?: readonly string[] } = {}): ComplianceIssue[] {
   const issues: ComplianceIssue[] = [];
   for (const r of RULES) {
+    if (opts.allow?.includes(r.code)) continue;
     const m = text.match(r.re);
     if (m) issues.push({ code: r.code, message: r.message, match: m[0] });
   }
@@ -52,7 +60,7 @@ export class ComplianceError extends Error {
 
 /** Denetimden geçmeyen metni fırlatır; bildirim ve paylaşım akışlarında kullanılır. */
 export function assertCompliant(...texts: string[]): void {
-  const issues = texts.flatMap(checkCopy);
+  const issues = texts.flatMap((t) => checkCopy(t));
   if (issues.length) throw new ComplianceError(issues);
 }
 

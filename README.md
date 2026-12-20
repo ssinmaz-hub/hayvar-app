@@ -125,6 +125,23 @@ uygulanmaz. En az 5 kontrol ve 2 kategori yoksa skor verilmez. Güçlü/zayıf y
 Test ortamında uygulamanın planı `EXPO_PUBLIC_USER_ID` ile seçilir (backend kullanıcısının
 kimliği; `X-User-Id` başlığı olarak gönderilir). Tanımsızsa Ücretsiz plan uygulanır.
 
+## Analist görüşleri
+
+`GET /api/securities/{sembol}/analysts` — plan özelliği `analyst_consensus` (varsayılan: Pro ve Pro+).
+Üçüncü taraf analistlerin Al/Tut/Sat dağılımı ve 12 aylık fiyat beklentisi aralığı (en düşük,
+medyan, en yüksek ve son fiyata göre fark). Hayvar'ın görüşü değildir: kaynak, tarih ve analist
+sayısı her zaman yanında yazar; eski veri (45 günden eski), az analist (3'ten az) ve para birimi
+uyuşmazlığı için not eklenir.
+
+- **Kaynak henüz bağlı değil.** Veri yalnızca **lisanslı** bir sağlayıcıdan alınmalıdır (ör. Finnhub,
+  Financial Modeling Prep, LSEG/FactSet). Haber sitelerinden (CNN vb.) veri kazınmaz: veri onların
+  değil, lisanslı sağlayıcınındır. Sağlayıcı seçilene kadar yönetici içe aktarır:
+  `POST /api/admin/analysts` (aynı hisse + tarih + kaynak güncellenir; en düşük ≤ medyan ≤ en yüksek
+  denetlenir).
+- Örnek veride analist görüşü yoktur; gerçek şirketler için uydurma not gösterilmez.
+- Uyum denetimi bu bölümde yalnızca "hedef fiyat/beklenti" kuralını gevşetir
+  (`ANALYST_SECTION_ALLOWED`); getiri vaadi, aciliyet ve yönlendirme kuralları burada da geçerlidir.
+
 ## Planlar ve özellikler
 
 Her ücretli yetenek, alarm türleri dahil, `features` tablosunda bir satırdır. Hangi planda açık

@@ -10,13 +10,13 @@ import { captureRef } from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
 import {
   buildShareLink, FeatureLockedError, formatTRDateTime, portfolioCard, stampFooter, verificationCard,
-  type DecisionCard, type FairValue, type Health, type Valuation,
+  type AnalystConsensus, type DecisionCard, type FairValue, type Health, type Valuation,
 } from '@hayvar/core';
 import { AllocationBar, Card, Chip, Disclaimer, Legend, Notice } from '../components/ui';
 import { colors, font, radius, space } from '../theme';
 import { providers, summarize, type AppData } from '../services/data';
 import { ValuationDetails } from './ValuationDetails';
-import { FairValueDetails, HealthDetails } from './AnalysisDetails';
+import { AnalystDetails, FairValueDetails, HealthDetails } from './AnalysisDetails';
 import { log } from '../services/logger';
 
 export function CardsScreen({ data, focusId }: { data: AppData; focusId?: string | null }) {
@@ -48,9 +48,11 @@ export function CardsScreen({ data, focusId }: { data: AppData; focusId?: string
   type Load<T> = { data: T | null; state: 'idle' | 'loading' | 'locked' | 'error' };
   const [fair, setFair] = useState<Load<FairValue>>({ data: null, state: 'idle' });
   const [health, setHealth] = useState<Load<Health>>({ data: null, state: 'idle' });
+  const [analysts, setAnalysts] = useState<Load<AnalystConsensus>>({ data: null, state: 'idle' });
   useEffect(() => {
     setFair({ data: null, state: 'idle' });
     setHealth({ data: null, state: 'idle' });
+    setAnalysts({ data: null, state: 'idle' });
     if (selected === 'portfolio') return;
     let alive = true;
     const run = <T,>(p: Promise<T | null>, set: (v: Load<T>) => void, what: string) => {
@@ -64,6 +66,7 @@ export function CardsScreen({ data, focusId }: { data: AppData; focusId?: string
     };
     run(providers.fundamentals.getFairValue(selected), setFair, 'model değeri');
     run(providers.fundamentals.getHealth(selected), setHealth, 'sağlık skoru');
+    run(providers.fundamentals.getAnalysts(selected), setAnalysts, 'analist görüşleri');
     return () => { alive = false; };
   }, [selected]);
 
@@ -149,6 +152,8 @@ export function CardsScreen({ data, focusId }: { data: AppData; focusId?: string
           {fair.state === 'locked' ? <Notice tone="info" text="Model değeri (adil değer) planınızda yok." /> : null}
           {fair.state === 'error' ? <Notice text="Model değeri şu an alınamadı." /> : null}
           {fair.data ? <FairValueDetails fv={fair.data} /> : null}
+          {analysts.state === 'locked' ? <Notice tone="info" text="Analist görüşleri planınızda yok." /> : null}
+          {analysts.data ? <AnalystDetails a={analysts.data} /> : null}
           <Card>
             <Text style={st.small}>Paylaşım bağlantısı (kampanya etiketli): {link}</Text>
             <Text style={st.small}>Kartlarda bakiye ve tutar yer almaz; yalnızca oran, çarpan, düşüş ve dağılım gösterilir.</Text>

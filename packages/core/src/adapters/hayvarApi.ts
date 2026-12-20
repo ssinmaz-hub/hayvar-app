@@ -7,6 +7,7 @@ import type { Currency, FxSnapshot, PricePoint, Quote } from '../types';
 import { parseValuation } from '../valuation';
 import { parseFairValue, parseHealth } from '../analysis';
 import { parseAnalysts } from '../analysts';
+import { parseDividendList } from '../dividends';
 import { FeatureLockedError, NotConnectedError, type DisclosureProvider, type FundamentalsProvider, type FundProvider, type FxProvider, type MacroProvider, type MarketDataProvider, type Providers } from './index';
 
 export interface HayvarApiOptions {
@@ -82,6 +83,13 @@ export function createHayvarApiProviders(o: HayvarApiOptions): Providers {
     getFairValue: (id) => securityGet(id, 'fair-value', 'fair_value', (raw) => parseFairValue(raw, SRC)),
     getHealth: (id) => securityGet(id, 'health', 'health_score', (raw) => parseHealth(raw, SRC)),
     getAnalysts: (id) => securityGet(id, 'analysts', 'analyst_consensus', (raw) => parseAnalysts(raw)),
+    async getDividendList() {
+      const r = await f(`${o.baseUrl}/api/dividends/bist`, { headers: { Accept: 'application/json', ...(o.headers?.() ?? {}) } });
+      if (r.status === 403) throw new FeatureLockedError('dividend_list');
+      if (r.status === 404) return null;
+      if (!r.ok) throw new Error(`Hayvar API ${r.status} /dividends`);
+      return parseDividendList((await r.json()) as Record<string, unknown>);
+    },
   };
 
   const notYet = (p: string, w: string) => async () => { throw new NotConnectedError(p, w); };

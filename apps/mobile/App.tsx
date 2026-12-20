@@ -1,6 +1,6 @@
 /**
  * Hayvar mobil — kök bileşen.
- * Sekmeler: Portföy · İşlemler · Alarmlar · Brifing · Kartlar · Güvenlik
+ * Sekmeler: Portföy · İşlemler · Temettü · Alarmlar · Brifing · Kartlar · Güvenlik
  * Gizlilik modu (tutar maskesi) varsayılan AÇIK başlar ve şifreli depoda saklanır.
  */
 import React, { useEffect, useState } from 'react';
@@ -10,6 +10,7 @@ import { PortfolioScreen } from './src/screens/PortfolioScreen';
 import { AlertsScreen } from './src/screens/AlertsScreen';
 import { BriefingScreen } from './src/screens/BriefingScreen';
 import { CardsScreen } from './src/screens/CardsScreen';
+import { DividendsScreen } from './src/screens/DividendsScreen';
 import { SecurityScreen } from './src/screens/SecurityScreen';
 import { TransactionsScreen } from './src/screens/TransactionsScreen';
 import { useAppData, usePortfolioState } from './src/services/data';
@@ -18,10 +19,11 @@ import { useDeepLinkRoute } from './src/services/attribution';
 import { getSecure, KEYS, setSecure } from './src/services/secureStorage';
 import { colors, font, space } from './src/theme';
 
-type Tab = 'portfolio' | 'transactions' | 'alerts' | 'briefing' | 'cards' | 'security';
+type Tab = 'portfolio' | 'transactions' | 'dividends' | 'alerts' | 'briefing' | 'cards' | 'security';
 const TABS: { key: Tab; label: string }[] = [
   { key: 'portfolio', label: 'Portföy' },
   { key: 'transactions', label: 'İşlemler' },
+  { key: 'dividends', label: 'Temettü' },
   { key: 'alerts', label: 'Alarmlar' },
   { key: 'briefing', label: 'Brifing' },
   { key: 'cards', label: 'Kartlar' },
@@ -69,6 +71,8 @@ export default function App() {
   let body: React.ReactNode;
   if (tab === 'transactions' && pf.ready) {
     body = <TransactionsScreen pf={pf} hidden={settings.hidden} />;
+  } else if (tab === 'dividends') {
+    body = <DividendsScreen />;
   } else if (tab === 'security') {
     body = <SecurityScreen lockEnabled={settings.lockEnabled} onLockChange={(v) => update({ lockEnabled: v })}
       hasOwnData={!pf.isSample} onWipe={pf.wipe} portfolio={pf.portfolio} storage={pf.storage} onRestore={pf.restore} />;

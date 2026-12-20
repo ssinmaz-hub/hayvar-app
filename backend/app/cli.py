@@ -11,6 +11,8 @@
   python -m app.cli directory                    # uygulamadaki sembol/ad dizinini yeniler
 """
 import argparse
+import json
+from pathlib import Path
 
 from sqlalchemy import func, select
 
@@ -107,6 +109,8 @@ def main() -> None:
     vp = sub.add_parser("valuation")
     vp.add_argument("symbols")
     sub.add_parser("directory")
+    dv = sub.add_parser("dividends", help="BIST temettü listesini çekirdek paketin örnek verisine (fixtures) yazar")
+    dv.add_argument("--out", default=str(Path(__file__).resolve().parents[2] / "packages/core/fixtures/dividends.json"))
     ap = sub.add_parser("analysis")
     ap.add_argument("symbols")
     a = p.parse_args()
@@ -130,6 +134,12 @@ def main() -> None:
         elif a.cmd == "directory":
             from .directory import write
             print(f"{write()} sembol yazıldı.")
+        elif a.cmd == "dividends":
+            from fastapi.encoders import jsonable_encoder
+            from .dividends import dividend_list
+            d = dividend_list(s)
+            Path(a.out).write_text(json.dumps(jsonable_encoder(d), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            print(f"{len(d['rows'])} hisse yazıldı → {a.out}")
         elif a.cmd == "analysis":
             analysis(s, _split(a.symbols))
 

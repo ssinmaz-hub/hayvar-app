@@ -18,3 +18,4 @@ export * from './analysts';
 export * from './directory';
 export * from './backup';
 export * from './calendar';
+export * from './dividends';

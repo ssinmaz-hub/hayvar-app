@@ -6,6 +6,7 @@ import type { CorporateEvent, CpiSeries, FxSnapshot, ISODate, NewsItem, PricePoi
 import type { DisclosureProvider, FundamentalsProvider, FundProvider, FxProvider, MacroProvider, MarketDataProvider, Providers } from './index';
 import { parseValuation, type Valuation } from '../valuation';
 import { parseFairValue, parseHealth, type FairValue, type Health } from '../analysis';
+import { parseDividendList, type DividendList } from '../dividends';
 
 export interface MockData {
   quotes: Quote[];
@@ -21,6 +22,8 @@ export interface MockData {
   valuations?: Record<string, Record<string, unknown>>;
   fairValues?: Record<string, Record<string, unknown>>;
   health?: Record<string, Record<string, unknown>>;
+  /** backend /api/dividends/bist yanıtı (snake_case) */
+  dividends?: Record<string, unknown>;
 }
 
 export function createMockProviders(d: MockData): Providers {
@@ -75,6 +78,7 @@ export function createMockProviders(d: MockData): Providers {
     },
     // Analist görüşü örnek veride yoktur: gerçek şirketler için uydurma analist notu gösterilmez.
     async getAnalysts() { return null; },
+    async getDividendList(): Promise<DividendList | null> { return d.dividends ? parseDividendList(d.dividends as Record<string, unknown>) : null; },
   };
   return { market, fundamentals, fx, funds, disclosures, macro };
 }

@@ -24,6 +24,7 @@ import type { CorporateEvent, CpiSeries, FxSnapshot, ISODate, NewsItem, PricePoi
 import type { Valuation } from '../valuation';
 import type { FairValue, Health } from '../analysis';
 import type { AnalystConsensus } from '../analysts';
+import type { DividendList } from '../dividends';
 
 export interface MarketDataProvider {
   readonly name: string;
@@ -67,6 +68,8 @@ export interface FundamentalsProvider {
   getHealth(instrumentId: string): Promise<Health | null>;
   /** Üçüncü taraf analist özeti; veri yoksa null, plan kapalıysa FeatureLockedError("analyst_consensus"). */
   getAnalysts(instrumentId: string): Promise<AnalystConsensus | null>;
+  /** BIST temettü listesi; plan kapalıysa FeatureLockedError("dividend_list"). */
+  getDividendList(): Promise<DividendList | null>;
 }
 
 export interface Providers {

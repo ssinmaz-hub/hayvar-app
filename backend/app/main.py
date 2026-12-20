@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from datetime import date
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from fastapi.encoders import jsonable_encoder
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy import func, or_, select
@@ -18,6 +19,7 @@ from . import analysis as A
 from . import analysts as AN
 from .config import ADMIN_TOKEN, CORS_ORIGINS
 from .db import SessionLocal, get_session, init_db
+from .dividends import dividend_list
 from .ingest import ensure_prices, fx_table
 from .models import AnalystConsensus, FinancialFact, FxRate, Plan, PriceBar, Security, User
 
@@ -210,6 +212,12 @@ def get_analysts(symbol: str, s: Session = Depends(get_session), user=Depends(re
     if row is None:
         raise HTTPException(404, "Bu hisse için analist verisi yok")
     return AN.present(x, row)
+
+
+@app.get("/api/dividends/bist")
+def get_dividend_list(s: Session = Depends(get_session), user=Depends(require_feature("dividend_list"))):
+    """BIST temettü listesi: son 5 yıl temettü + verim, son 3 yıl FAVÖK / net dönem kârı ve trend tonu."""
+    return jsonable_encoder(dividend_list(s))
 
 
 # ---------------------------------------------------------------- kurlar

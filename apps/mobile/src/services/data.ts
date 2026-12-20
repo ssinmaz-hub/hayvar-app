@@ -17,11 +17,12 @@ import {
 import samplePortfolioJson from '@hayvar/core/fixtures/portfolio.json';
 import marketJson from '@hayvar/core/fixtures/market.json';
 import alertsJson from '@hayvar/core/fixtures/alerts.json';
+import dividendsJson from '@hayvar/core/fixtures/dividends.json';
 import { log } from './logger';
 import { loadPortfolio, savePortfolio, storageAvailable, storageMode, wipePortfolio, type StorageMode } from './portfolioStore';
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
-const mock = createMockProviders(marketJson as unknown as MockData);
+const mock = createMockProviders({ ...(marketJson as unknown as MockData), dividends: dividendsJson as unknown as Record<string, unknown> });
 // Test ortamı: giriş sistemi gelene kadar plan, backend'deki kullanıcı kimliğiyle seçilir (X-User-Id).
 const USER_ID = process.env.EXPO_PUBLIC_USER_ID;
 const apiHeaders = (): Record<string, string> => (USER_ID ? { 'X-User-Id': USER_ID } : {});

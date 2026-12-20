@@ -1,0 +1,11 @@
+﻿İşlem Tarihi;İşlem Türü;Menkul Kodu;Menkul Adı;Adet;Fiyat;İşlem Tutarı;Komisyon;Döviz
+02.01.2025;Alış;THYAO;Türk Hava Yolları;100;285,50;28.550,00;5,71;TL
+15.01.2025;ALIŞ;ASELS;Aselsan;50;64,20;3.210,00;0,64;TL
+03.02.2025;Alış;TTE;"İş Portföy, Teknoloji Fonu";1.000;2,345678;2.345,68;0;TL
+10.03.2025;Satış;THYAO;Türk Hava Yolları;40;301,00;12.040,00;2,41;TL
+20.06.2025;Temettü;ASELS;Aselsan;;;110,00;;TL
+20.06.2025;Stopaj;ASELS;Aselsan;;;16,50;;TL
+05.07.2025;Alış;GRAM;Gram Altın;10;3.950,00;39.500,00;;TL
+05.07.2025;Alış;GRAM;Gram Altın;10;3.950,00;39.500,00;;TL
+31.02.2025;Alış;SISE;Şişecam;10;40,00;400,00;;TL
+12.08.2025;Transfer;KCHOL;Koç Holding;5;180,00;900,00;;TL

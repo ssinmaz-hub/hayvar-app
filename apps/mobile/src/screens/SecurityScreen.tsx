@@ -11,7 +11,7 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { formatTRDateTime } from '@hayvar/core';
-import { Card, Disclaimer, Notice, Row, SectionTitle } from '../components/ui';
+import { Button, Card, Disclaimer, Notice, Row, SectionTitle } from '../components/ui';
 import { colors, font, space } from '../theme';
 import { biometricStatus, confirmCritical, LOCK_AFTER_MS } from '../services/auth';
 
@@ -36,7 +36,9 @@ const SESSIONS = [
   { id: 's2', device: 'iPad · Safari', lastSeen: '2026-12-15T19:42:00Z', current: false },
 ];
 
-export function SecurityScreen({ lockEnabled, onLockChange }: { lockEnabled: boolean; onLockChange: (v: boolean) => void }) {
+export function SecurityScreen({ lockEnabled, onLockChange, hasOwnData, onWipe }: {
+  lockEnabled: boolean; onLockChange: (v: boolean) => void; hasOwnData: boolean; onWipe: () => Promise<void>;
+}) {
   const [bio, setBio] = useState<{ enrolled: boolean; label: string } | null>(null);
   const [perms, setPerms] = useState(INITIAL_PERMISSIONS);
   const [sessions, setSessions] = useState(SESSIONS);
@@ -58,6 +60,14 @@ export function SecurityScreen({ lockEnabled, onLockChange }: { lockEnabled: boo
     if (!(await confirmCritical('Oturumu kapatmak'))) return;
     setSessions((list) => list.filter((x) => x.id !== id));
     setMsg('Oturum kapatıldı.');
+  };
+
+  const [confirmWipe, setConfirmWipe] = useState(false);
+  const wipe = async () => {
+    setConfirmWipe(false);
+    if (!(await confirmCritical('Portföy verilerini silmek'))) return;
+    try { await onWipe(); setMsg('Portföy verileriniz ve şifreleme anahtarı bu cihazdan silindi.'); }
+    catch { setMsg('Silme tamamlanamadı; tekrar deneyin.'); }
   };
 
   return (
@@ -106,6 +116,19 @@ export function SecurityScreen({ lockEnabled, onLockChange }: { lockEnabled: boo
         <Row left="Portföy ve işlemler" right="Cihazda şifreli" tone="muted" />
         <Row left="Kampanya bilgisi" right="Cihazda şifreli" tone="muted" />
         <Row left="Uygulama logları" right="Tutar ve kimlik maskeli" tone="muted" />
+        {hasOwnData ? (
+          <View style={st.wipe}>
+            {confirmWipe ? (
+              <>
+                <Text style={st.sub}>Tüm işlemleriniz bu cihazdan kalıcı olarak silinir. Önce İşlemler sekmesinden CSV yedeği alabilirsiniz.</Text>
+                <View style={{ flexDirection: 'row', marginTop: space.s }}>
+                  <Button label="Kalıcı olarak sil" kind="danger" onPress={wipe} />
+                  <Button label="Vazgeç" kind="secondary" onPress={() => setConfirmWipe(false)} />
+                </View>
+              </>
+            ) : <Button label="Verilerimi sil" kind="secondary" onPress={() => setConfirmWipe(true)} />}
+          </View>
+        ) : null}
       </Card>
       <Disclaimer text="Hayvar emir iletmez ve hesabınızda işlem yapamaz." />
     </ScrollView>
@@ -118,4 +141,5 @@ const st = StyleSheet.create({
   title: { fontSize: font.m, fontWeight: '600', color: colors.ink },
   sub: { fontSize: font.s, color: colors.muted, marginTop: 2 },
   link: { fontSize: font.s, color: colors.down, fontWeight: '700' },
+  wipe: { marginTop: space.m },
 });

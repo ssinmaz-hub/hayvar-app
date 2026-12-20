@@ -22,7 +22,8 @@ kullanır. Sunucu tarafında TS gerekirse (ör. alarm zamanlayıcısı) aynı pa
 
 | Alan | MVP (bu adım) | Kalan |
 |---|---|---|
-| Birleşik portföy & net değer | ✅ FIFO pozisyon, TL/USD görünüm, tarihî kurla maliyet, dağılım, borçlar | İşlem girişi ekranı, aracı kurum CSV içe aktarımı |
+| Birleşik portföy & net değer | ✅ FIFO pozisyon, TL/USD görünüm, tarihî kurla maliyet, dağılım, borçlar | Nakit/mevduat ve borç giriş formu |
+| İşlem girişi & CSV | ✅ İşlem ekle/düzenle/sil (geçmişi bozan değişiklik reddedilir), işlem günü kuru otomatik, CSV içe aktarma (UTF-8/Windows-1254, otomatik sütun eşleştirme, TR/EN sayı ve tarih biçimi, mükerrer tespiti, atomik kayıt), CSV dışa aktarma, AES-256-GCM şifreli yerel depo, "Verilerimi sil" | Aracı kuruma özel hazır şablonlar (örnek dökümlerle), bölünme/bedelsiz düzeltmesi |
 | Gerçek getiri, maliyet, vergi | ✅ Komisyon/saklama/stopaj, kur etkisi ayrıştırma, TÜFE ile reel getiri, tarihli vergi kuralları | Vergi kurallarının resmî kaynaktan doğrulanması, yıllık beyan eşikleri |
 | Akıllı alarmlar | ✅ 9 tür: fiyat, % hareket, bilanço/temettü tarihi, ağırlık sapması, kur, faiz, maksimum düşüş | Sunucuda zamanlanmış değerlendirme + push bildirimi, kural formu |
 | Açıklanabilir AI özetleri | ✅ Kaynak bağlantılı kart sözleşmesi, kural tabanlı üretici, uyum doğrulaması | Claude ile özet (backend), KAP bağlantısı |
@@ -38,7 +39,7 @@ kullanır. Sunucu tarafında TS gerekirse (ör. alarm zamanlayıcısı) aynı pa
 
 ## Sonraki adımlar (öneri sırası)
 
-1. **İşlem girişi ve içe aktarma**: kullanıcının kendi portföyü (şifreli depoda), aracı kurum CSV'si.
+1. ~~İşlem girişi ve içe aktarma~~ ✅
 2. **Hesaplama motoru (backend)**: F/K, PD/DD, FD/FAVÖK, temettü verimi, dağıtım oranı → doğrulama kartına.
 3. **KAP ve TEFAS bağlantısı**: ağ izni ve kullanım şartları kontrolü gerekli.
 4. **TCMB EVDS**: resmî kur, TÜFE, politika faizi (API anahtarı gerekir).
@@ -54,4 +55,7 @@ kullanır. Sunucu tarafında TS gerekirse (ör. alarm zamanlayıcısı) aynı pa
   bunları "doğrulanmadı" notuyla gösterir. Oranı bilinmeyenler için tahmin yapılmaz.
 - BIST finansalları yalnızca ~4 yıllık; 2023 sonrası TMS 29 (enflasyon muhasebesi) nedeniyle
   TL rakamlar yıllar arasında doğrudan karşılaştırılamaz.
-- Web sürümünde biyometrik kilit ve şifreli depo yoktur (yalnızca önizleme içindir).
+- Web sürümünde biyometrik kilit ve şifreli depo yoktur (yalnızca önizleme içindir); web'de girilen
+  işlemler sayfa yenilenince kaybolur.
+- CSV içe aktarımı genel sütun eşleştirmesiyle çalışır; aracı kurumların gerçek döküm biçimleriyle
+  henüz denenmedi. Bölünme/bedelsiz sermaye artırımı işlem türü yok (adet elle düzeltilmeli).

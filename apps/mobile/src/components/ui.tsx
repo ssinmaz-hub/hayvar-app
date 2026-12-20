@@ -1,6 +1,6 @@
 /** Ortak arayüz parçaları. */
 import React from 'react';
-import { Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View, type KeyboardTypeOptions, type ViewStyle } from 'react-native';
 import { DISCLAIMER_SHORT, formatMoney, maskAmount, type Currency } from '@hayvar/core';
 import { colors, font, radius, series, space } from '../theme';
 
@@ -95,7 +95,43 @@ export function Disclaimer({ text = DISCLAIMER_SHORT }: { text?: string }) {
   return <Text style={s.disclaimer}>{text}</Text>;
 }
 
+export function Field({ label, value, onChangeText, error, placeholder, keyboardType, hint, multiline, autoCapitalize }: {
+  label: string; value: string; onChangeText: (v: string) => void; error?: string; placeholder?: string;
+  keyboardType?: KeyboardTypeOptions; hint?: string; multiline?: boolean; autoCapitalize?: 'none' | 'characters' | 'words' | 'sentences';
+}) {
+  return (
+    <View style={s.field}>
+      <Text style={s.fieldLabel}>{label}</Text>
+      <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} keyboardType={keyboardType}
+        multiline={multiline} autoCapitalize={autoCapitalize ?? 'none'} autoCorrect={false} accessibilityLabel={label}
+        style={[s.input, multiline && { minHeight: 120, textAlignVertical: 'top' }, error ? { borderColor: colors.down } : null]}
+        placeholderTextColor={colors.muted} />
+      {error ? <Text style={s.fieldError}>{error}</Text> : hint ? <Text style={s.fieldHint}>{hint}</Text> : null}
+    </View>
+  );
+}
+
+export function Button({ label, onPress, kind = 'primary', disabled }: {
+  label: string; onPress: () => void; kind?: 'primary' | 'secondary' | 'danger'; disabled?: boolean;
+}) {
+  const bg = kind === 'primary' ? colors.accent : kind === 'danger' ? colors.down : colors.chip;
+  const fg = kind === 'secondary' ? colors.ink : '#fff';
+  return (
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityState={{ disabled }}
+      style={[s.btn, { backgroundColor: bg, opacity: disabled ? 0.5 : 1 }]}>
+      <Text style={[s.btnText, { color: fg }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
 export const s = StyleSheet.create({
+  field: { marginBottom: space.m },
+  fieldLabel: { fontSize: font.s, color: colors.muted, marginBottom: 4, fontWeight: '600' },
+  input: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.s, paddingHorizontal: space.m, paddingVertical: 10, fontSize: font.m, color: colors.ink, backgroundColor: colors.card },
+  fieldError: { fontSize: font.s, color: colors.down, marginTop: 4 },
+  fieldHint: { fontSize: 11, color: colors.muted, marginTop: 4 },
+  btn: { paddingHorizontal: space.l, paddingVertical: space.m, borderRadius: radius.m, alignItems: 'center', marginRight: space.s, marginBottom: space.s },
+  btnText: { fontWeight: '700', fontSize: font.m },
   card: { backgroundColor: colors.card, borderRadius: radius.l, padding: space.l, marginBottom: space.m, borderWidth: 1, borderColor: colors.line },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space.s },
   section: { fontSize: font.l, fontWeight: '700', color: colors.ink },

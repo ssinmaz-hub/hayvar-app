@@ -1,0 +1,6 @@
+Trade Date,Action,Symbol,Description,Quantity,Price,Amount,Commission,Currency
+03/14/2025,BUY,QQQ,"Invesco QQQ Trust, Series 1",10,"$480.25","-$4,802.50",1.00,USD
+03/14/2025,BUY,TQQQ,ProShares UltraPro QQQ,5,82.10,-410.50,1.00,USD
+06/30/2025,DIVIDEND,QQQ,Invesco QQQ Trust,,,7.15,,USD
+06/30/2025,WITHHOLDING TAX,QQQ,Invesco QQQ Trust,,,(1.43),,USD
+09/02/2025,SELL,TQQQ,ProShares UltraPro QQQ,-2,95.00,190.00,1.00,USD

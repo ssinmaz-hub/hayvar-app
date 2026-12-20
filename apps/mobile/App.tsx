@@ -1,6 +1,6 @@
 /**
  * Hayvar mobil — kök bileşen.
- * Sekmeler: Portföy · Alarmlar · Brifing · Kartlar · Güvenlik
+ * Sekmeler: Portföy · İşlemler · Alarmlar · Brifing · Kartlar · Güvenlik
  * Gizlilik modu (tutar maskesi) varsayılan AÇIK başlar ve şifreli depoda saklanır.
  */
 import React, { useEffect, useState } from 'react';
@@ -11,15 +11,17 @@ import { AlertsScreen } from './src/screens/AlertsScreen';
 import { BriefingScreen } from './src/screens/BriefingScreen';
 import { CardsScreen } from './src/screens/CardsScreen';
 import { SecurityScreen } from './src/screens/SecurityScreen';
-import { useAppData } from './src/services/data';
+import { TransactionsScreen } from './src/screens/TransactionsScreen';
+import { useAppData, usePortfolioState } from './src/services/data';
 import { useAppLock } from './src/services/auth';
 import { useDeepLinkRoute } from './src/services/attribution';
 import { getSecure, KEYS, setSecure } from './src/services/secureStorage';
 import { colors, font, space } from './src/theme';
 
-type Tab = 'portfolio' | 'alerts' | 'briefing' | 'cards' | 'security';
+type Tab = 'portfolio' | 'transactions' | 'alerts' | 'briefing' | 'cards' | 'security';
 const TABS: { key: Tab; label: string }[] = [
   { key: 'portfolio', label: 'Portföy' },
+  { key: 'transactions', label: 'İşlemler' },
   { key: 'alerts', label: 'Alarmlar' },
   { key: 'briefing', label: 'Brifing' },
   { key: 'cards', label: 'Kartlar' },
@@ -32,7 +34,8 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('portfolio');
   const [settings, setSettings] = useState<Settings>({ hidden: true, lockEnabled: true });
   const [focusId, setFocusId] = useState<string | null>(null);
-  const { data, error, loading, refresh } = useAppData();
+  const pf = usePortfolioState();
+  const { data, error, loading, refresh } = useAppData(pf);
   const { locked, unlock } = useAppLock(settings.lockEnabled);
   const route = useDeepLinkRoute();
 
@@ -64,7 +67,12 @@ export default function App() {
   }
 
   let body: React.ReactNode;
-  if (!data) {
+  if (tab === 'transactions' && pf.ready) {
+    body = <TransactionsScreen pf={pf} hidden={settings.hidden} />;
+  } else if (tab === 'security') {
+    body = <SecurityScreen lockEnabled={settings.lockEnabled} onLockChange={(v) => update({ lockEnabled: v })}
+      hasOwnData={!pf.isSample} onWipe={pf.wipe} />;
+  } else if (!data) {
     body = (
       <View style={st.center}>
         {loading ? <ActivityIndicator /> : <Text style={st.err}>{error}</Text>}
@@ -73,11 +81,11 @@ export default function App() {
     );
   } else if (tab === 'portfolio') {
     body = <PortfolioScreen data={data} hidden={settings.hidden} onToggleHidden={() => update({ hidden: !settings.hidden })}
-      onRefresh={refresh} refreshing={loading} onVerify={(id) => { setFocusId(id); setTab('cards'); }} />;
+      onRefresh={refresh} refreshing={loading} onVerify={(id) => { setFocusId(id); setTab('cards'); }}
+      onStartOwn={() => { void pf.startOwn().then(() => setTab('transactions')); }} onAddTransaction={() => setTab('transactions')} />;
   } else if (tab === 'alerts') body = <AlertsScreen data={data} />;
   else if (tab === 'briefing') body = <BriefingScreen data={data} />;
-  else if (tab === 'cards') body = <CardsScreen key={focusId ?? 'pf'} data={data} focusId={focusId} />;
-  else body = <SecurityScreen lockEnabled={settings.lockEnabled} onLockChange={(v) => update({ lockEnabled: v })} />;
+  else body = <CardsScreen key={focusId ?? 'pf'} data={data} focusId={focusId} />;
 
   return (
     <SafeAreaView style={st.root}>
@@ -100,7 +108,7 @@ const st = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.xl },
   tabs: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, backgroundColor: colors.card, paddingBottom: space.s },
   tab: { flex: 1, alignItems: 'center', paddingVertical: space.m },
-  tabText: { fontSize: font.s, color: colors.muted, fontWeight: '600' },
+  tabText: { fontSize: 11, color: colors.muted, fontWeight: '600' },
   tabActive: { color: colors.accent },
   lockTitle: { fontSize: font.xl, fontWeight: '800', color: colors.ink, marginBottom: space.l },
   unlock: { backgroundColor: colors.accent, paddingHorizontal: space.xl, paddingVertical: space.m, borderRadius: 12 },

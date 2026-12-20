@@ -8,13 +8,13 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'r
 import {
   DATA_DELAY_NOTE, formatPercent, formatTRDateTime, maskAmount, formatMoney, TAX_DISCLAIMER, type ViewCurrency,
 } from '@hayvar/core';
-import { AllocationBar, Amount, Card, Disclaimer, Legend, Notice, Row, SectionTitle, Segmented } from '../components/ui';
+import { AllocationBar, Amount, Button, Card, Disclaimer, Legend, Notice, Row, SectionTitle, Segmented } from '../components/ui';
 import { colors, font, space } from '../theme';
-import { isSampleData, summarize, type AppData } from '../services/data';
+import { isMockMarket, summarize, type AppData } from '../services/data';
 
-export function PortfolioScreen({ data, hidden, onToggleHidden, onRefresh, refreshing, onVerify }: {
+export function PortfolioScreen({ data, hidden, onToggleHidden, onRefresh, refreshing, onVerify, onStartOwn, onAddTransaction }: {
   data: AppData; hidden: boolean; onToggleHidden: () => void; onRefresh: () => void; refreshing: boolean;
-  onVerify: (instrumentId: string) => void;
+  onVerify: (instrumentId: string) => void; onStartOwn: () => void; onAddTransaction: () => void;
 }) {
   const [view, setView] = useState<ViewCurrency>('TRY');
   const s = useMemo(() => summarize(data, view), [data, view]);
@@ -23,7 +23,23 @@ export function PortfolioScreen({ data, hidden, onToggleHidden, onRefresh, refre
 
   return (
     <ScrollView contentContainerStyle={st.wrap} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}>
-      {isSampleData ? <Notice tone="info" text="Örnek veri gösteriliyor. Kendi işlemleriniz bir sonraki adımda eklenecek." /> : null}
+      {data.isSample ? (
+        <Card>
+          <Text style={st.sampleTitle}>Örnek portföy gösteriliyor</Text>
+          <Text style={st.note}>Kendi işlemlerinizi ekleyin ya da aracı kurum dökümünüzü CSV olarak içe aktarın. Verileriniz yalnızca bu cihazda şifreli saklanır.</Text>
+          <View style={st.actions}>
+            <Button label="Kendi portföyümü başlat" onPress={onStartOwn} />
+          </View>
+        </Card>
+      ) : null}
+      {isMockMarket ? <Notice tone="info" text="Piyasa fiyatları örnek veridir (sunucu bağlı değil)." /> : null}
+      {!data.isSample && data.portfolio.transactions.length === 0 && data.portfolio.cash.length === 0 ? (
+        <Card>
+          <Text style={st.sampleTitle}>Portföyünüz boş</Text>
+          <Text style={st.note}>İlk işleminizi ekleyin veya CSV ile içe aktarın.</Text>
+          <View style={st.actions}><Button label="İşlem ekle / içe aktar" onPress={onAddTransaction} /></View>
+        </Card>
+      ) : null}
 
       <Card>
         <View style={st.headRow}>
@@ -113,4 +129,6 @@ const st = StyleSheet.create({
   mid: { fontSize: font.m, fontWeight: '700', color: colors.ink, marginTop: 2, fontVariant: ['tabular-nums'] },
   stamp: { fontSize: 11, color: colors.muted, marginTop: space.m },
   note: { fontSize: 11, color: colors.muted, marginTop: space.s },
+  sampleTitle: { fontSize: font.m, fontWeight: '700', color: colors.ink },
+  actions: { flexDirection: 'row', marginTop: space.m },
 });

@@ -119,3 +119,49 @@ def test_usd_uses_period_end_rate(s):
     assert abs(e24["usd"] - 150 / 36) < 1e-9 and abs(e24["prev_usd"] - 100 / 30) < 1e-9
     assert abs(e24["change_usd"] - ((150 / 36) / (100 / 30) - 1)) < 1e-9    # TL +%50 ama dolar +%25
     assert e24["change_nominal"] == 0.5
+
+
+def test_kap_fills_missing_dividend_and_marks_no_distribution(s):
+    seed(s)                                   # Yahoo: 2024-05-10, 2025-05-09, 2025-11-07
+    s.add(CorporateAction(security_id=1, kind="split", day=date(2026, 1, 15), value=2.0))   # sonradan 1:2 bölünme
+    s.commit()
+    kap = {"checked": True, "none_years": [2023], "payments": [
+        {"label": "Peşin", "gross_tl": 1.0, "ex_date": "2024-05-10", "pay_date": "2024-05-14"},      # Yahoo'daki ile aynı
+        {"label": "Peşin", "gross_tl": 4.0, "ex_date": "2025-12-20", "pay_date": "2025-12-24"}]}     # Yahoo'da yok; ardından 1:2 bölünme
+    row = dividend_list(s, date(2026, 12, 20), kap_cache={"disclosures": {}, "done": {}})["rows"][0]
+    assert row["kap_checked"] is False
+    from app.dividends import build_row
+    sec = s.query(Security).first()
+    divs = [(a.day, a.value) for a in s.query(CorporateAction).filter_by(kind="dividend")]
+    bars = [(b.day, b.close) for b in s.query(PriceBar).order_by(PriceBar.day)]
+    r = build_row(sec, divs, bars, {}, date(2026, 12, 20), kap=kap, splits=[(date(2026, 1, 15), 2.0)])
+    y = {o["year"]: o for o in r["years"]}
+    assert [p["source"] for p in y[2024]["payments"]] == ["yahoo+kap"]        # tekrar eklenmedi
+    added = [p for p in y[2025]["payments"] if p["source"] == "kap"][0]
+    assert added["date"] == "2025-12-20" and added["amount"] == 4.0 / 2            # bölünmeye göre düzeltildi
+    assert y[2023]["kap"] == "none" and y[2022]["kap"] == "absent" and y[2025]["kap"] is None
+    assert r["kap_checked"] is True
+
+
+def test_kap_parser_and_dedupe():
+    from app.data import kap
+    t = ("Özet Bilgi Olağan Genel Kurul Karar Tarihi 17.02.2026 Konunun Gündemde Yer Aldığı Genel Kurul Tarihi 16.03.2026 "
+         "Nakit Kar Payı Ödeme Şekli Peşin Para Birimi TRY Pay Grup Bilgileri Ödeme Brüt(TL) "
+         "E Grubu, TOASO, TRATOASO91H3 Peşin 20,0000000 2.000 15 17,0000000 1.700 "
+         "Kar Payı Ödeme Tarihleri Ödeme Teklif Edilen Hak Kullanım Tarihi (1) Kesinleşen (2) Ödeme (3) Kayıt (4) "
+         "Peşin 23.03.2026 23.03.2026 25.03.2026 24.03.2026 (1) açıklama")
+    info = kap.parse_disclosure(t, "TOASO")
+    assert info["installments"][0] == {"label": "Peşin", "gross_tl": 20.0, "ex_date": "2026-03-23",
+                                       "pay_date": "2026-03-25", "record_date": "2026-03-24", "final": True}
+    none = kap.parse_disclosure("Özet Bilgi Karar Tarihi 13.03.2026 Nakit Kar Payı Ödeme Şekli Ödenmeyecek x", "TTKOM")
+    assert none["form"] == "Ödenmeyecek" and none["installments"] == []
+    cache = {"done": {"TOASO": "x", "TTKOM": "x"}, "disclosures": {
+        "1": {"symbol": "TOASO", "published": "17.02.2026 20:51:57", "disclosure": 1, "gm_date": None, "decision_date": "2026-02-17",
+              "form": "Peşin", "installments": [{"label": "Peşin", "gross_tl": 19.0, "ex_date": "2026-03-23"}]},
+        "2": {"symbol": "TOASO", "published": "16.03.2026 19:02:25", "disclosure": 2, "gm_date": "2026-03-16", "decision_date": "2026-02-17",
+              "form": "Peşin", "installments": [{"label": "Peşin", "gross_tl": 20.0, "ex_date": "2026-03-23"}]},
+        "3": {"symbol": "TTKOM", "published": "09.04.2026 16:03:21", "disclosure": 3, "gm_date": "2026-04-09",
+              "decision_date": "2026-03-13", "form": "Ödenmeyecek", "installments": []}}}
+    b = kap.by_symbol(cache)
+    assert [p["gross_tl"] for p in b["TOASO"]["payments"]] == [20.0]          # sonuç bildirimi öneriyi ezer
+    assert b["TTKOM"]["none_years"] == [2026] and b["TTKOM"]["payments"] == []

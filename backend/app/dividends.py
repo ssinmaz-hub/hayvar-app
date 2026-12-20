@@ -17,6 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .directory import clean_bist_name
+from .data.kap import by_symbol as kap_by_symbol
 from .ingest import fx_table
 from .data.currency import FxTable
 from .models import CorporateAction, FinancialFact, PriceBar, Security
@@ -136,27 +137,57 @@ def _price_before(days: list[date], closes: list[float], d: date) -> float | Non
     return closes[i - 1] if i > 0 else None
 
 
+def merge_kap(divs: list[tuple[date, float]], kap: dict | None, splits: list[tuple[date, float]],
+              today: date) -> list[tuple[date, float, str]]:
+    """Yahoo temettülerini KAP bildirimleriyle birleştirir. Aynı temettü (hak kullanım günü ±10 gün) ikisinde de
+    varsa Yahoo değeri korunur ("yahoo+kap"); yalnızca KAP'ta olan eklenir ("kap"). KAP tutarı o günkü nominal
+    tutardır; Yahoo serisi bedelsize göre düzeltili olduğundan, sonraki bölünmelerle bölünerek aynı bazaya çekilir."""
+    out = [(d, a, "yahoo") for d, a in divs]
+    if not kap:
+        return out
+    for p in kap.get("payments", []):
+        ex = date.fromisoformat(p["ex_date"])
+        if ex > today:
+            continue
+        hit = next((i for i, (d, _, _) in enumerate(out) if out[i][2] != "kap" and abs((d - ex).days) <= 10), None)
+        if hit is not None:
+            d, a, _ = out[hit]
+            out[hit] = (d, a, "yahoo+kap")
+            continue
+        factor = 1.0
+        for sd, ratio in splits:
+            if sd > ex:
+                factor *= ratio
+        out.append((ex, p["gross_tl"] / factor, "kap"))
+    return sorted(out)
+
+
 def build_row(sec: Security, divs: list[tuple[date, float]], bars: list[tuple[date, float]],
               facts: dict[tuple[str, int], FinancialFact], today: date, last_fy: int | None = None,
-              qfacts: dict | None = None, fx: FxTable | None = None) -> dict | None:
+              qfacts: dict | None = None, fx: FxTable | None = None, kap: dict | None = None,
+              splits: list[tuple[date, float]] | None = None) -> dict | None:
     days, closes = [b[0] for b in bars], [b[1] for b in bars]
     years = list(range(today.year - YEARS_BACK + 1, today.year + 1))
     by_year: dict[int, list[dict]] = {y: [] for y in years}
-    for d, amt in divs:
+    events = merge_kap(divs, kap, splits or [], today)
+    for d, amt, source in events:
         if d.year not in by_year:
             continue
         px = _price_before(days, closes, d)
         by_year[d.year].append({"date": d.isoformat(), "amount": round(amt, 4),
                                 "price": round(px, 4) if px else None,
-                                "yield": (amt / px) if px else None})
+                                "yield": (amt / px) if px else None, "source": source})
     if not any(by_year.values()):
         return None
     out_years = []
+    none_years = set((kap or {}).get("none_years", []))
     for y in years:
         pays = by_year[y]
         ys = [p["yield"] for p in pays if p["yield"] is not None]
+        # KAP'ta karşılığı: "none" = genel kurul kâr payı dağıtılmamasına karar verdi; "absent" = KAP'ta bildirim yok
+        kap_state = None if not kap else ("none" if (y in none_years and not pays) else ("absent" if not pays else None))
         out_years.append({"year": y, "payments": pays, "yield": sum(ys) / len(ys) if ys else None,
-                          "total": round(sum(p["amount"] for p in pays), 4)})
+                          "total": round(sum(p["amount"] for p in pays), 4), "kap": kap_state})
     paid = [o["yield"] for o in out_years if o["yield"] is not None]
     # 5 yıllık ortalama: temettü ödenmeyen yıl %0 sayılır (düzenli ödeyenler öne çıksın).
     avg5 = sum(paid) / YEARS_BACK
@@ -184,23 +215,24 @@ def build_row(sec: Security, divs: list[tuple[date, float]], bars: list[tuple[da
         prices.append([wk[-1][0].isoformat(), round(wk[-1][1], 2)])
     return {"symbol": sec.symbol, "prices": prices, "name": clean_bist_name(sec.name or sec.symbol), "price": sec.last_price, "price_day": sec.last_price_date,
             "currency": sec.reporting_currency or "TRY", "years": out_years,
-            "paid_years": len(paid),
+            "paid_years": len(paid), "kap_checked": bool(kap),
             "last_paid_year": max((o["year"] for o in out_years if o["yield"] is not None), default=None), "avg_yield": avg5, "avg_paid_yield": sum(paid) / len(paid) if paid else None,
             "last_yield": paid[-1] if paid else None, "financials": fin,
             "quarterly": quarters_block(sec, qfacts or {}, today.year, facts, fx),
             "ebitda_note": "Banka: FAVÖK gösterilmez" if sec.symbol in NO_EBITDA else None}
 
 
-def dividend_list(s: Session, today: date | None = None) -> dict:
+def dividend_list(s: Session, today: date | None = None, kap_cache: dict | None = None) -> dict:
     today = today or date.today()
     start = date(today.year - YEARS_BACK + 1, 1, 1)
     fx = fx_table(s)
+    kap_all = kap_by_symbol(kap_cache) if kap_cache is not None else {}
     rows, loaded = [], []
     for sec in s.scalars(select(Security).where(Security.market == "BIST", Security.is_active.is_(True))):
         divs = [(a.day, a.value) for a in s.scalars(
             select(CorporateAction).where(CorporateAction.security_id == sec.id, CorporateAction.kind == "dividend",
                                           CorporateAction.day >= start).order_by(CorporateAction.day))]
-        if not divs:
+        if not divs and not (kap_all.get(sec.symbol) or {}).get("payments"):
             continue
         bars = [(b.day, b.close) for b in s.execute(
             select(PriceBar.day, PriceBar.close).where(PriceBar.security_id == sec.id).order_by(PriceBar.day))]
@@ -209,12 +241,14 @@ def dividend_list(s: Session, today: date | None = None) -> dict:
                                         FinancialFact.metric.in_(["ebitda", "net_income", "revenue"])))}
         qfacts = {(f.metric, f.period_end.year, _q(f.period_end)): f for f in s.scalars(
             select(FinancialFact).where(FinancialFact.security_id == sec.id, FinancialFact.metric.startswith("q_")))}
-        loaded.append((sec, divs, bars, facts, qfacts))
+        splits = [(a.day, a.value) for a in s.scalars(select(CorporateAction).where(
+            CorporateAction.security_id == sec.id, CorporateAction.kind == "split"))]
+        loaded.append((sec, divs, bars, facts, qfacts, splits))
     # Herkes için aynı 3 mali yıl: şirketlerin çoğunun açıkladığı son yıl (bir şirket geç kalmışsa o hücre boş kalır).
-    ends = [max((fy for (_, fy) in f), default=0) for _, _, _, f, _ in loaded]
+    ends = [max((fy for (_, fy) in f), default=0) for _, _, _, f, _, _ in loaded]
     last_fy = max(set(ends), key=lambda e: (ends.count(e), e)) if ends and max(ends) else None
-    for sec, divs, bars, facts, qfacts in loaded:
-        row = build_row(sec, divs, bars, facts, today, last_fy, qfacts, fx)
+    for sec, divs, bars, facts, qfacts, splits in loaded:
+        row = build_row(sec, divs, bars, facts, today, last_fy, qfacts, fx, kap_all.get(sec.symbol), splits)
         if row:
             rows.append(row)
     rows.sort(key=lambda r: -(r["avg_yield"] or 0))

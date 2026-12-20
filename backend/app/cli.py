@@ -109,6 +109,11 @@ def main() -> None:
     vp = sub.add_parser("valuation")
     vp.add_argument("symbols")
     sub.add_parser("directory")
+    rp = sub.add_parser("kap-reparse", help="okunamayan KAP bildirimlerini yeniden ayrıştırır")
+    rp.add_argument("--out", required=True, help="çıktı dosyası; adı rakamla biterse (0,1,2) iş üçe bölünür")
+    kp = sub.add_parser("kap-dividends", help="KAP kâr payı bildirimlerini toplar (app/data/kap_dividends.json önbelleği)")
+    kp.add_argument("--symbols", help="virgülle ayrılmış kodlar; boşsa BIST başlangıç listesi")
+    kp.add_argument("--cache", help="önbellek dosyası (paralel çalıştırmada her işleme ayrı dosya)")
     dv = sub.add_parser("dividends", help="BIST temettü listesini çekirdek paketin örnek verisine (fixtures) yazar")
     dv.add_argument("--out", default=str(Path(__file__).resolve().parents[2] / "packages/core/fixtures/dividends.json"))
     ap = sub.add_parser("analysis")
@@ -134,10 +139,18 @@ def main() -> None:
         elif a.cmd == "directory":
             from .directory import write
             print(f"{write()} sembol yazıldı.")
+        elif a.cmd == "kap-dividends":
+            from datetime import date as _date
+            from .data import kap
+            kap.collect(_split(a.symbols) or BIST_START, Path(a.cache) if a.cache else kap.CACHE, _date.today().year - 4, _date.today())
+        elif a.cmd == "kap-reparse":
+            from .data import kap
+            kap.reparse([], Path(a.out))
         elif a.cmd == "dividends":
             from fastapi.encoders import jsonable_encoder
             from .dividends import dividend_list
-            d = dividend_list(s)
+            from .data.kap import load_cache
+            d = dividend_list(s, kap_cache=load_cache())
             Path(a.out).write_text(json.dumps(jsonable_encoder(d), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
             print(f"{len(d['rows'])} hisse yazıldı → {a.out}")
         elif a.cmd == "analysis":

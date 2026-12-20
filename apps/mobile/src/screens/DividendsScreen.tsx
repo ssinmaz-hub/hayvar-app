@@ -95,7 +95,7 @@ export function DividendsScreen() {
       </ScrollView>
       <Disclaimer text={list.disclaimer} />
       <Text style={st.note}>
-        Dolar karşılıkları, her dönemin sonundaki (yıl sonu / çeyrek sonu) USD/TRY kuruyla hesaplanır ve dolar bazlı renk ölçütü bunları karşılaştırır. Çeyrek sütunları o yılın açıklanan çeyreklerini gösterir; yüzde, önceki yılın aynı çeyreğine göredir. Kaynak yalnızca son çeyrekleri verdiği için önceki yılın çeyreği yoksa değişim boş kalır; toplam sütununda geçen yılın aynı dönemi, yıllık değerden açıklanmamış çeyrek çıkarılarak bulunur. Yıllık verim = o yıldaki her temettünün (hisse başı brüt tutar ÷ ödeme öncesi son kapanış) ortalaması. 5 yıl ortalaması,
+        Dolar karşılıkları, her dönemin sonundaki (yıl sonu / çeyrek sonu) USD/TRY kuruyla hesaplanır ve dolar bazlı renk ölçütü bunları karşılaştırır. Çeyrek sütunları o yılın açıklanan çeyreklerini gösterir; yüzde, önceki yılın aynı çeyreğine göredir. Kaynak yalnızca son çeyrekleri verdiği için önceki yılın çeyreği yoksa değişim boş kalır; toplam sütununda geçen yılın aynı dönemi, yıllık değerden açıklanmamış çeyrek çıkarılarak bulunur. Temettü satırında "KAP" yazıyorsa o ödeme Yahoo'da yoktu ve KAP kâr payı bildirimlerinden eklendi (tutar bedelsiz bölünmelere göre düzeltilmiştir). Yıllık verim = o yıldaki her temettünün (hisse başı brüt tutar ÷ ödeme öncesi son kapanış) ortalaması. 5 yıl ortalaması,
         temettü dağıtılmayan yılları %0 sayar. Fiyat ve tutarlar bedelsiz bölünmeye göre düzeltilmiş seridir. Finansal tutarlar
         şirketin raporlama para birimindedir; bankalarda FAVÖK gösterilmez.
       </Text>
@@ -113,7 +113,7 @@ function StockRow({ r, years, finYears, basis, onOpen }: { r: DividendRow; years
         <Text style={st.name} numberOfLines={2}>{r.name ?? ''}</Text>
         {r.price !== null ? <Text style={st.lastPrice}>Son fiyat {formatMoney(r.price, 'TRY', { decimals: 2 })}</Text> : null}
         <Text style={st.meta}>{r.paidYears}/{years.length} yıl · ort. {formatPercent(r.avgYield)}</Text>
-        {r.lastPaidYear !== null && r.lastPaidYear < years[years.length - 1]! - 1
+        {!r.kapChecked && r.lastPaidYear !== null && r.lastPaidYear < years[years.length - 1]! - 1
           ? <Text style={st.warnMeta}>Kaynakta son temettü kaydı {r.lastPaidYear}; sonrası eksik olabilir</Text> : null}
       </View>
       {years.map((y) => {
@@ -125,7 +125,7 @@ function StockRow({ r, years, finYears, basis, onOpen }: { r: DividendRow; years
                 <Text style={st.yield}>{formatPercent(d.yield)}</Text>
                 {d.payments.map((p) => (
                   <Text key={p.date} style={st.pay}>
-                    {formatMoney(p.amount, 'TRY', { decimals: 2 })}{p.price ? ` @ ${formatTRNumber(p.price, { decimals: 2 })}` : ''}
+                    {p.source === 'kap' ? 'KAP · ' : ''}{formatMoney(p.amount, 'TRY', { decimals: 2 })}{p.price ? ` @ ${formatTRNumber(p.price, { decimals: 2 })}` : ''}
                   </Text>
                 ))}
                 {d.payments.length > 1 ? <Text style={st.meta}>{d.payments.length} temettü, ortalama</Text> : null}
@@ -133,7 +133,8 @@ function StockRow({ r, years, finYears, basis, onOpen }: { r: DividendRow; years
               </>
             ) : (
               <>
-                <Text style={st.none}>kayıt yok</Text>
+                <Text style={st.none}>{d?.kap === 'none' ? 'dağıtılmadı' : 'kayıt yok'}</Text>
+                {d?.kap ? <Text style={[st.meta, { textAlign: 'center' }]}>{d.kap === 'none' ? 'KAP: kâr payı dağıtılmayacak' : 'KAP\'ta bildirim yok'}</Text> : null}
                 {y === years[years.length - 1] && r.price !== null ? <Text style={[st.lastPrice, { textAlign: 'center' }]}>güncel fiyat {formatTRNumber(r.price, { decimals: 2 })}</Text> : null}
               </>
             )}

@@ -8,8 +8,10 @@
 import type { ISODate } from '../types';
 import { formatCompact } from '../format';
 
-export interface DividendPayment { date: ISODate; amount: number; price: number | null; yield: number | null }
-export interface DividendYear { year: number; payments: DividendPayment[]; yield: number | null; total: number }
+/** source: yahoo | kap (yalnızca KAP'ta bulundu) | yahoo+kap (ikisinde de var) */
+export interface DividendPayment { date: ISODate; amount: number; price: number | null; yield: number | null; source: string }
+/** kap: none = KAP'ta genel kurul kâr payı dağıtılmamasına karar verdi; absent = KAP'ta kâr payı bildirimi yok; null = ödeme var / KAP kontrol edilmedi */
+export interface DividendYear { year: number; payments: DividendPayment[]; yield: number | null; total: number; kap: 'none' | 'absent' | null }
 /** usd: dönem sonu (yıl / çeyrek sonu) kuruyla ABD doları karşılığı; prev: önceki dönem */
 export interface FinMetric {
   value: number; usd: number | null; prev: number | null; prevUsd: number | null;
@@ -30,7 +32,7 @@ export interface QuarterlyBlock { year: number; reported: number[]; quarters: Qu
 
 export interface DividendRow {
   symbol: string; name: string | null; price: number | null; priceDay: ISODate | null;
-  currency: string; years: DividendYear[]; paidYears: number; lastPaidYear: number | null;
+  currency: string; years: DividendYear[]; paidYears: number; lastPaidYear: number | null; kapChecked: boolean;
   /** haftalık kapanış [tarih, fiyat] (son 5 yıl, bölünmeye göre düzeltilmiş) */
   prices: [ISODate, number][];
   avgYield: number; avgPaidYield: number | null; lastYield: number | null;
@@ -51,11 +53,11 @@ export function parseDividendList(raw: Record<string, any>): DividendList {
     asOf: raw.as_of, years: raw.years, source: raw.source, disclaimer: raw.disclaimer ?? '',
     rows: (raw.rows ?? []).map((r: any): DividendRow => ({
       symbol: r.symbol, name: r.name ?? null, price: r.price ?? null, priceDay: r.price_day ?? null,
-      currency: r.currency, paidYears: r.paid_years, prices: r.prices ?? [], lastPaidYear: r.last_paid_year ?? null, avgYield: r.avg_yield, avgPaidYield: r.avg_paid_yield ?? null,
+      currency: r.currency, paidYears: r.paid_years, kapChecked: !!r.kap_checked, prices: r.prices ?? [], lastPaidYear: r.last_paid_year ?? null, avgYield: r.avg_yield, avgPaidYield: r.avg_paid_yield ?? null,
       lastYield: r.last_yield ?? null, ebitdaNote: r.ebitda_note ?? null,
       years: r.years.map((y: any): DividendYear => ({
-        year: y.year, yield: y.yield ?? null, total: y.total,
-        payments: y.payments.map((p: any): DividendPayment => ({ date: p.date, amount: p.amount, price: p.price ?? null, yield: p.yield ?? null })),
+        year: y.year, yield: y.yield ?? null, total: y.total, kap: y.kap ?? null,
+        payments: y.payments.map((p: any): DividendPayment => ({ date: p.date, amount: p.amount, price: p.price ?? null, yield: p.yield ?? null, source: p.source ?? 'yahoo' })),
       })),
       quarterly: {
         year: r.quarterly.year, reported: r.quarterly.reported,

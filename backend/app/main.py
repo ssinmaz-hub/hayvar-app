@@ -19,6 +19,7 @@ from . import analysis as A
 from . import analysts as AN
 from .config import ADMIN_TOKEN, CORS_ORIGINS
 from .db import SessionLocal, get_session, init_db
+from .data.kap import load_cache
 from .dividends import dividend_list
 from .ingest import ensure_prices, fx_table
 from .models import AnalystConsensus, FinancialFact, FxRate, Plan, PriceBar, Security, User
@@ -218,7 +219,7 @@ def get_analysts(symbol: str, s: Session = Depends(get_session), user=Depends(re
 @app.get("/api/dividends/bist")
 def get_dividend_list(s: Session = Depends(get_session), user=Depends(require_feature("dividend_list"))):
     """BIST temettü listesi: son 5 yıl temettü + verim, son 3 yıl FAVÖK / net dönem kârı ve trend tonu."""
-    return jsonable_encoder(dividend_list(s))
+    return jsonable_encoder(dividend_list(s, kap_cache=load_cache()))
 
 
 # ---------------------------------------------------------------- kurlar

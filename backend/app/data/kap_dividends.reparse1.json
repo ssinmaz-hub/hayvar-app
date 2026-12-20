@@ -1,0 +1,1670 @@
+{
+"disclosures": {
+"1022337": {
+"symbol": "AEFES",
+"published": "20.04.2022 16:37:02",
+"summary": "Kar payı dağıtım teklifinin Genel Kurul'da onaylanması hakkında",
+"disclosure": 1022337,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 1.8545,
+"ex_date": "2022-05-20",
+"pay_date": "2022-05-24",
+"record_date": "2022-05-23",
+"final": false
+}
+],
+"decision_date": "2022-02-23",
+"gm_date": "2022-04-20"
+},
+"1117877": {
+"symbol": "AEFES",
+"published": "28.02.2023 19:17:05",
+"summary": "Kar payı dağıtım teklifi",
+"disclosure": 1117877,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 2.1314,
+"ex_date": "2023-05-23",
+"pay_date": "2023-05-25",
+"record_date": "2023-05-24",
+"final": false
+}
+],
+"decision_date": "2023-02-28",
+"gm_date": null
+},
+"1425258": {
+"symbol": "AEFES",
+"published": "14.04.2025 18:10:06",
+"summary": "2024 Yılı Kar Dağıtımına İlişkin Genel Kurul Kararı Hk.",
+"disclosure": 1425258,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 1.274,
+"ex_date": "2025-05-27",
+"pay_date": "2025-05-29",
+"record_date": "2025-05-28",
+"final": true
+}
+],
+"decision_date": "2025-03-05",
+"gm_date": "2025-04-14"
+},
+"1566784": {
+"symbol": "AEFES",
+"published": "05.03.2026 23:59:42",
+"summary": "Kar Payı Dağıtım Teklifi",
+"disclosure": 1566784,
+"form": "2",
+"installments": [
+{
+"label": "1. Taksit",
+"gross_tl": 0.16975,
+"ex_date": "2026-05-13",
+"pay_date": "2026-05-15",
+"record_date": "2026-05-14",
+"final": false
+},
+{
+"label": "2. Taksit",
+"gross_tl": 0.16975,
+"ex_date": "2026-10-05",
+"pay_date": "2026-10-07",
+"record_date": "2026-10-06",
+"final": false
+}
+],
+"decision_date": "2026-03-05",
+"gm_date": null
+},
+"1001974": {
+"symbol": "AKSA",
+"published": "15.02.2022 20:45:22",
+"summary": "Kar Payı Dağıtım İşlemlerine İlişkin Bildirim",
+"disclosure": 1001974,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 1.85,
+"ex_date": "2022-04-21",
+"pay_date": "2022-04-25",
+"record_date": "2022-04-22",
+"final": false
+}
+],
+"decision_date": "2022-02-15",
+"gm_date": null
+},
+"1113635": {
+"symbol": "AKSA",
+"published": "15.02.2023 18:19:29",
+"summary": "Kar Payı Dağıtım İşlemlerine İlişkin Bildirim",
+"disclosure": 1113635,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 2.41,
+"ex_date": "2023-04-11",
+"pay_date": "2023-04-13",
+"record_date": "2023-04-12",
+"final": false
+}
+],
+"decision_date": "2023-02-15",
+"gm_date": null
+},
+"1249912": {
+"symbol": "AKSA",
+"published": "15.02.2024 19:38:56",
+"summary": "Kar Payı Dağıtım İşlemlerine İlişkin Bildirim",
+"disclosure": 1249912,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 5.0,
+"ex_date": "2024-04-03",
+"pay_date": "2024-04-05",
+"record_date": "2024-04-04",
+"final": false
+}
+],
+"decision_date": "2024-02-15",
+"gm_date": null
+},
+"1393493": {
+"symbol": "AKSA",
+"published": "17.02.2025 20:13:28",
+"summary": "Kar Payı Dağıtım İşlemlerine İlişkin Bildirim",
+"disclosure": 1393493,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.48,
+"ex_date": "2025-05-21",
+"pay_date": "2025-05-23",
+"record_date": "2025-05-22",
+"final": false
+}
+],
+"decision_date": "2025-02-17",
+"gm_date": null
+},
+"1559426": {
+"symbol": "AKSA",
+"published": "19.02.2026 21:56:14",
+"summary": "Kar Payı Dağıtım İşlemlerine İlişkin Bildirim",
+"disclosure": 1559426,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.58,
+"ex_date": "2026-04-03",
+"pay_date": "2026-04-07",
+"record_date": "2026-04-06",
+"final": false
+}
+],
+"decision_date": "2026-02-19",
+"gm_date": null
+},
+"1125721": {
+"symbol": "ARCLK",
+"published": "16.03.2023 20:35:28",
+"summary": "Kar dağıtımına ilişkin Genel Kurul kararı",
+"disclosure": 1125721,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 2.6637929,
+"ex_date": "2023-09-25",
+"pay_date": "2023-09-27",
+"record_date": "2023-09-26",
+"final": true
+}
+],
+"decision_date": "2023-02-20",
+"gm_date": "2023-03-16"
+},
+"1034703": {
+"symbol": "BIMAS",
+"published": "03.06.2022 19:41:09",
+"summary": "Yönetim Kurulu kar dağıtım önerisinin artırılması",
+"disclosure": 1034703,
+"form": "2",
+"installments": [
+{
+"label": "1. Taksit",
+"gross_tl": 1.5,
+"ex_date": "2022-06-15",
+"pay_date": "2022-06-17",
+"record_date": "2022-06-16",
+"final": false
+},
+{
+"label": "2. Taksit",
+"gross_tl": 1.5,
+"ex_date": "2022-12-14",
+"pay_date": "2022-12-16",
+"record_date": "2022-12-15",
+"final": false
+}
+],
+"decision_date": "2022-06-03",
+"gm_date": "2022-06-07"
+},
+"1138986": {
+"symbol": "BIMAS",
+"published": "14.04.2023 20:45:54",
+"summary": "2022 Yılı Karının Dağıtımı Hakkında Yönetim Kurulu Tavsiye Kararı\n",
+"disclosure": 1138986,
+"form": "2",
+"installments": [
+{
+"label": "1. Taksit",
+"gross_tl": 2.0,
+"ex_date": "2023-06-14",
+"pay_date": "2023-06-16",
+"record_date": "2023-06-15",
+"final": false
+},
+{
+"label": "2. Taksit",
+"gross_tl": 3.0,
+"ex_date": "2023-12-20",
+"pay_date": "2023-12-22",
+"record_date": "2023-12-21",
+"final": false
+}
+],
+"decision_date": "2023-04-14",
+"gm_date": null
+},
+"1438710": {
+"symbol": "BIMAS",
+"published": "14.05.2025 08:27:41",
+"summary": "Pay başına düşen temettü tutarının güncellenmesi",
+"disclosure": 1438710,
+"form": "3",
+"installments": [
+{
+"label": "1. Taksit",
+"gross_tl": 4.0,
+"ex_date": "2025-06-18",
+"pay_date": "2025-06-20",
+"record_date": "2025-06-19",
+"final": true
+},
+{
+"label": "2. Taksit",
+"gross_tl": 4.0,
+"ex_date": "2025-09-17",
+"pay_date": "2025-09-19",
+"record_date": "2025-09-18",
+"final": true
+},
+{
+"label": "3. Taksit",
+"gross_tl": 5.0,
+"ex_date": "2025-12-17",
+"pay_date": "2025-12-19",
+"record_date": "2025-12-18",
+"final": true
+}
+],
+"decision_date": "2025-03-26",
+"gm_date": "2025-04-29"
+},
+"1607901": {
+"symbol": "BIMAS",
+"published": "15.05.2026 15:58:15",
+"summary": "Pay Başına Düşen Temettü Tutarının Güncellenmesi",
+"disclosure": 1607901,
+"form": "3",
+"installments": [
+{
+"label": "1. Taksit",
+"gross_tl": 2.0,
+"ex_date": "2026-06-17",
+"pay_date": "2026-06-19",
+"record_date": "2026-06-18",
+"final": true
+},
+{
+"label": "2. Taksit",
+"gross_tl": 2.5,
+"ex_date": "2026-09-16",
+"pay_date": "2026-09-18",
+"record_date": "2026-09-17",
+"final": true
+},
+{
+"label": "3. Taksit",
+"gross_tl": 2.5,
+"ex_date": "2026-12-16",
+"pay_date": "2026-12-18",
+"record_date": "2026-12-17",
+"final": true
+}
+],
+"decision_date": "2026-04-07",
+"gm_date": "2026-05-05"
+},
+"1033872": {
+"symbol": "DOHOL",
+"published": "01.06.2022 15:28:13",
+"summary": "Kesinleşen nakit kar payı hak kullanım tarihi hk.",
+"disclosure": 1033872,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.1261015,
+"ex_date": "2022-06-02",
+"pay_date": "2022-06-06",
+"record_date": "2022-06-03",
+"final": false
+}
+],
+"decision_date": "2022-03-03",
+"gm_date": "2022-03-30"
+},
+"1158961": {
+"symbol": "DOHOL",
+"published": "15.06.2023 15:54:45",
+"summary": "Kesinleşen nakit kar payı hak kullanım tarihi hk.",
+"disclosure": 1158961,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.185331,
+"ex_date": "2023-06-16",
+"pay_date": "2023-06-20",
+"record_date": "2023-06-19",
+"final": false
+}
+],
+"decision_date": "2023-05-09",
+"gm_date": "2023-06-12"
+},
+"1146812": {
+"symbol": "DOHOL",
+"published": "04.05.2023 15:46:13",
+"summary": "Kesinleşen nakit kar payı hak kullanım tarihi hk.",
+"disclosure": 1146812,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.0726039,
+"ex_date": "2023-05-08",
+"pay_date": "2023-05-10",
+"record_date": "2023-05-09",
+"final": false
+}
+],
+"decision_date": "2023-03-07",
+"gm_date": "2023-03-30"
+},
+"1304092": {
+"symbol": "DOHOL",
+"published": "01.07.2024 18:11:19",
+"summary": "Kesinleşen nakit kar payı hak kullanım tarihi hk.",
+"disclosure": 1304092,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.05,
+"ex_date": "2024-07-08",
+"pay_date": "2024-07-10",
+"record_date": "2024-07-09",
+"final": false
+}
+],
+"decision_date": "2024-05-10",
+"gm_date": "2024-06-07"
+},
+"1477081": {
+"symbol": "DOHOL",
+"published": "12.08.2025 19:15:54",
+"summary": "Kesinleşen nakit kar payı hak kullanım tarihi hk.",
+"disclosure": 1477081,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.3056939,
+"ex_date": "2025-09-01",
+"pay_date": "2025-09-03",
+"record_date": "2025-09-02",
+"final": false
+}
+],
+"decision_date": "2025-03-19",
+"gm_date": "2025-04-11"
+},
+"1013211": {
+"symbol": "ENKAI",
+"published": "25.03.2022 18:38:21",
+"summary": "Kar Payı Dağıtımı",
+"disclosure": 1013211,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.5,
+"ex_date": "2022-04-13",
+"pay_date": "2022-04-15",
+"record_date": "2022-04-14",
+"final": true
+}
+],
+"decision_date": "2022-03-02",
+"gm_date": "2022-03-25"
+},
+"1120619": {
+"symbol": "ENKAI",
+"published": "06.03.2023 18:43:52",
+"summary": "Kâr Payı Dağıtım Önerisi",
+"disclosure": 1120619,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.3633333,
+"ex_date": "2023-04-12",
+"pay_date": "2023-04-14",
+"record_date": "2023-04-13",
+"final": false
+}
+],
+"decision_date": "2023-03-06",
+"gm_date": null
+},
+"1256465": {
+"symbol": "ENKAI",
+"published": "07.03.2024 18:15:09",
+"summary": "Kâr Payı Dağıtım Önerisi",
+"disclosure": 1256465,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 1.25,
+"ex_date": null,
+"pay_date": null,
+"record_date": null,
+"final": false
+}
+],
+"decision_date": "2024-03-07",
+"gm_date": null
+},
+"1577628": {
+"symbol": "ENKAI",
+"published": "27.03.2026 17:48:02",
+"summary": "Kâr Payı Dağıtımı",
+"disclosure": 1577628,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 2.1,
+"ex_date": "2026-04-08",
+"pay_date": "2026-04-10",
+"record_date": "2026-04-09",
+"final": true
+}
+],
+"decision_date": "2026-03-05",
+"gm_date": "2026-03-27"
+},
+"1007049": {
+"symbol": "GARAN",
+"published": "03.03.2022 19:11:34",
+"summary": "2021 Yılı Kar Dağıtımına İlişkin Yönetim Kurulu Kararı Hk",
+"disclosure": 1007049,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.3112692,
+"ex_date": null,
+"pay_date": null,
+"record_date": null,
+"final": false
+}
+],
+"decision_date": "2022-03-03",
+"gm_date": "2022-03-31"
+},
+"1263423": {
+"symbol": "GARAN",
+"published": "27.03.2024 18:54:28",
+"summary": "2023 Yılı Kar Dağıtımı Hk.",
+"disclosure": 1263423,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 3.11899,
+"ex_date": "2024-03-29",
+"pay_date": "2024-04-02",
+"record_date": "2024-04-01",
+"final": true
+}
+],
+"decision_date": "2024-03-09",
+"gm_date": "2024-03-27"
+},
+"1413039": {
+"symbol": "GARAN",
+"published": "27.03.2025 14:44:33",
+"summary": "2024 Yılı Kar Dağıtımı Hk.",
+"disclosure": 1413039,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 4.3892854,
+"ex_date": "2025-03-28",
+"pay_date": "2025-04-03",
+"record_date": "2025-04-02",
+"final": true
+}
+],
+"decision_date": "2025-03-05",
+"gm_date": "2025-03-27"
+},
+"1566045": {
+"symbol": "GARAN",
+"published": "04.03.2026 19:46:00",
+"summary": "2025 Yılı Kar Dağıtımına İlişkin Yönetim Kurulu Kararı Hk.",
+"disclosure": 1566045,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 5.2668872,
+"ex_date": "2026-04-07",
+"pay_date": "2026-04-09",
+"record_date": "2026-04-08",
+"final": false
+}
+],
+"decision_date": "2026-03-04",
+"gm_date": "2026-03-31"
+},
+"1263286": {
+"symbol": "OTKAR",
+"published": "27.03.2024 17:17:23",
+"summary": "2023 Yılı Kar Dağıtım Önerisi'nin Olağan Genel Kurul'da kabulü ",
+"disclosure": 1263286,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 6.0,
+"ex_date": "2024-04-03",
+"pay_date": "2024-04-05",
+"record_date": "2024-04-04",
+"final": true
+}
+],
+"decision_date": "2024-02-29",
+"gm_date": "2024-03-27"
+},
+"1007531": {
+"symbol": "SISE",
+"published": "04.03.2022 19:54:07",
+"summary": "2021 Yılı Yönetim Kurulu Kar Dağıtım Teklifi",
+"disclosure": 1007531,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.4080681,
+"ex_date": "2022-05-31",
+"pay_date": "2022-06-02",
+"record_date": "2022-06-01",
+"final": false
+}
+],
+"decision_date": "2022-03-04",
+"gm_date": null
+},
+"1120653": {
+"symbol": "SISE",
+"published": "06.03.2023 19:51:25",
+"summary": "Kar Payı Dağıtım İşlemlerine İlişkin Bildirim",
+"disclosure": 1120653,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.9793634,
+"ex_date": "2023-05-31",
+"pay_date": "2023-06-02",
+"record_date": "2023-06-01",
+"final": false
+}
+],
+"decision_date": "2023-03-06",
+"gm_date": null
+},
+"1411658": {
+"symbol": "SISE",
+"published": "25.03.2025 19:28:30",
+"summary": "Kar Payı Dağıtım İşlemlerine İlişkin Bildirim",
+"disclosure": 1411658,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.6529089,
+"ex_date": "2025-05-30",
+"pay_date": "2025-06-03",
+"record_date": "2025-06-02",
+"final": true
+}
+],
+"decision_date": "2025-03-03",
+"gm_date": "2025-03-25"
+},
+"1566638": {
+"symbol": "SISE",
+"published": "05.03.2026 18:50:01",
+"summary": "Kar Payı Dağıtım İşlemlerine İlişkin Bildirim",
+"disclosure": 1566638,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.587618,
+"ex_date": "2026-06-01",
+"pay_date": "2026-06-03",
+"record_date": "2026-06-02",
+"final": false
+}
+],
+"decision_date": "2026-03-04",
+"gm_date": "2026-03-27"
+},
+"1562103": {
+"symbol": "TSKB",
+"published": "26.02.2026 18:39:46",
+"summary": "Kar Payı Dağıtımına İlişkin Yönetim Kurulu Kararı",
+"disclosure": 1562103,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.5357933,
+"ex_date": "2026-03-27",
+"pay_date": "2026-03-31",
+"record_date": "2026-03-30",
+"final": false
+}
+],
+"decision_date": "2026-02-26",
+"gm_date": "2026-03-26"
+},
+"1005419": {
+"symbol": "YKBNK",
+"published": "28.02.2022 19:55:03",
+"summary": "Kar dağıtımına ilişkin Yönetim Kurulu kararı",
+"disclosure": 1005419,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.1183845,
+"ex_date": null,
+"pay_date": null,
+"record_date": null,
+"final": false
+}
+],
+"decision_date": "2022-02-28",
+"gm_date": "2022-03-23"
+},
+"1264526": {
+"symbol": "YKBNK",
+"published": "29.03.2024 19:49:04",
+"summary": "Kar dağıtımının Genel Kurul tarafından onaylanması",
+"disclosure": 1264526,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 1.2076403,
+"ex_date": "2024-04-03",
+"pay_date": "2024-04-05",
+"record_date": "2024-04-04",
+"final": true
+}
+],
+"decision_date": "2024-03-11",
+"gm_date": "2024-03-29"
+},
+"1014256": {
+"symbol": "AGHOL",
+"published": "30.03.2022 22:20:26",
+"summary": "Kar payı dağıtım teklifi\n",
+"disclosure": 1014256,
+"form": "okunamadı",
+"installments": []
+},
+"1129607": {
+"symbol": "CIMSA",
+"published": "29.03.2023 22:21:50",
+"summary": "2022 yılına ait karın kullanım şekli ile ilgili Genel Kurul kararı",
+"disclosure": 1129607,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 2.9611107,
+"ex_date": "2023-04-03",
+"pay_date": "2023-04-05",
+"record_date": "2023-04-04",
+"final": true
+}
+],
+"decision_date": "2023-03-01",
+"gm_date": "2023-03-29"
+},
+"1264429": {
+"symbol": "CIMSA",
+"published": "29.03.2024 18:21:12",
+"summary": "2023 yılı karının kullanım şeklinin belirlenmesi",
+"disclosure": 1264429,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 1.0575395,
+"ex_date": "2024-04-29",
+"pay_date": "2024-05-02",
+"record_date": "2024-04-30",
+"final": false
+}
+],
+"decision_date": "2024-03-29",
+"gm_date": null
+},
+"1579304": {
+"symbol": "CIMSA",
+"published": "30.03.2026 19:52:30",
+"summary": "2025 yılına ait karın kullanım şekli ile ilgili Genel Kurul kararı",
+"disclosure": 1579304,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.7402776,
+"ex_date": "2026-04-01",
+"pay_date": "2026-04-03",
+"record_date": "2026-04-02",
+"final": true
+}
+],
+"decision_date": "2026-02-26",
+"gm_date": "2026-03-30"
+},
+"1670023": {
+"symbol": "GUBRF",
+"published": "30.09.2026 12:12:18",
+"summary": "Kar Payı Dağıtımına İlişkin Genel Kurul Sonucu",
+"disclosure": 1670023,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 4.4910179,
+"ex_date": null,
+"pay_date": null,
+"record_date": null,
+"final": false
+}
+],
+"decision_date": "2026-09-02",
+"gm_date": "2026-09-30"
+},
+"1025174": {
+"symbol": "KONTR",
+"published": "28.04.2022 21:08:48",
+"summary": "Kar payı dağıtım teklifinin Genel Kurul'da onaylanması hk.",
+"disclosure": 1025174,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.3265583,
+"ex_date": "2022-07-05",
+"pay_date": "2022-07-07",
+"record_date": "2022-07-06",
+"final": true
+}
+],
+"decision_date": "2022-04-01",
+"gm_date": "2022-04-28"
+},
+"1141001": {
+"symbol": "KONTR",
+"published": "25.04.2023 21:26:14",
+"summary": "Kar dağıtımına ilişkin Genel Kurul kararı",
+"disclosure": 1141001,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.15,
+"ex_date": "2023-07-12",
+"pay_date": "2023-07-14",
+"record_date": "2023-07-13",
+"final": true
+}
+],
+"decision_date": "2023-03-30",
+"gm_date": "2023-04-25"
+},
+"1314480": {
+"symbol": "KONTR",
+"published": "22.07.2024 19:29:44",
+"summary": "Sermaye artırım işlemimiz nedeniyle, mevcut kar payı dağıtım oranlarının ve kar payı dağıtım tablosu güncellenmesi.",
+"disclosure": 1314480,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.0461538,
+"ex_date": "2024-09-05",
+"pay_date": "2024-09-09",
+"record_date": "2024-09-06",
+"final": false
+}
+],
+"decision_date": "2024-07-22",
+"gm_date": "2024-08-13"
+},
+"1410597": {
+"symbol": "KONTR",
+"published": "24.03.2025 18:12:43",
+"summary": "Yönetim Kurulumuzun 2024 Yılına İlişkin Kar Payı Dağıtımı Teklifi",
+"disclosure": 1410597,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.0307692,
+"ex_date": "2025-07-08",
+"pay_date": "2025-07-10",
+"record_date": "2025-07-09",
+"final": false
+}
+],
+"decision_date": "2025-03-24",
+"gm_date": null
+},
+"1273248": {
+"symbol": "MGROS",
+"published": "16.04.2024 21:57:01",
+"summary": "Kar Payı Dağıtımına İlişkin Genel Kurul Kararı",
+"disclosure": 1273248,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 6.9040087,
+"ex_date": "2024-05-27",
+"pay_date": "2024-05-29",
+"record_date": "2024-05-28",
+"final": true
+}
+],
+"decision_date": "2024-03-19",
+"gm_date": "2024-04-16"
+},
+"1409590": {
+"symbol": "MGROS",
+"published": "21.03.2025 14:15:18",
+"summary": "Yönetim Kurulu'nun 2024 yılına ilişkin kar payı dağıtımı önerisi",
+"disclosure": 1409590,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 6.9040087,
+"ex_date": "2025-05-28",
+"pay_date": "2025-05-30",
+"record_date": "2025-05-29",
+"final": false
+}
+],
+"decision_date": "2025-03-21",
+"gm_date": "2025-04-15"
+},
+"1415009": {
+"symbol": "OYAKC",
+"published": "28.03.2025 18:50:39",
+"summary": "2024 Olağan Genel Kurul Toplantısı Kar Dağıtım Sonucu",
+"disclosure": 1415009,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 1.0,
+"ex_date": "2025-10-30",
+"pay_date": "2025-11-03",
+"record_date": "2025-10-31",
+"final": true
+}
+],
+"decision_date": "2025-03-06",
+"gm_date": "2025-03-28"
+},
+"1694380": {
+"symbol": "OYAKC",
+"published": "06.11.2026 19:19:10",
+"summary": "Kar Dağıtım Önerisi",
+"disclosure": 1694380,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.5,
+"ex_date": "2026-12-07",
+"pay_date": "2026-12-09",
+"record_date": "2026-12-08",
+"final": false
+}
+],
+"decision_date": "2026-11-06",
+"gm_date": null
+},
+"1129966": {
+"symbol": "SAHOL",
+"published": "30.03.2023 20:38:49",
+"summary": "Genel Kurul'un Kar Payı Dağıtım Kararı",
+"disclosure": 1129966,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 1.75,
+"ex_date": "2023-04-03",
+"pay_date": "2023-04-05",
+"record_date": "2023-04-04",
+"final": true
+}
+],
+"decision_date": "2023-03-01",
+"gm_date": "2023-03-30"
+},
+"1266066": {
+"symbol": "SAHOL",
+"published": "02.04.2024 22:14:21",
+"summary": "Yönetim Kurulu'nun Kar Payı Dağıtım Teklifi",
+"disclosure": 1266066,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 2.943,
+"ex_date": "2024-05-02",
+"pay_date": "2024-05-06",
+"record_date": "2024-05-03",
+"final": false
+}
+],
+"decision_date": "2024-04-02",
+"gm_date": "2024-04-29"
+},
+"1580562": {
+"symbol": "SAHOL",
+"published": "31.03.2026 16:30:22",
+"summary": "Genel Kurul'un Kar Payı Dağıtım Kararı",
+"disclosure": 1580562,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 1.41356,
+"ex_date": "2026-04-01",
+"pay_date": "2026-04-03",
+"record_date": "2026-04-02",
+"final": true
+}
+],
+"decision_date": "2026-03-04",
+"gm_date": "2026-03-31"
+},
+"1129544": {
+"symbol": "SKBNK",
+"published": "29.03.2023 18:56:06",
+"summary": "2022 yılı dönem kâr/zarar hesabının dağıtımı hakkında\n",
+"disclosure": 1129544,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.0565327,
+"ex_date": "2023-04-10",
+"pay_date": "2023-04-12",
+"record_date": "2023-04-11",
+"final": false
+}
+],
+"decision_date": "2023-03-02",
+"gm_date": "2023-03-29"
+},
+"1439944": {
+"symbol": "SKBNK",
+"published": "16.05.2025 20:40:29",
+"summary": "2024 yılı dönem kâr/zarar hesabının dağıtımı hakkında",
+"disclosure": 1439944,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.05,
+"ex_date": "2025-06-24",
+"pay_date": "2025-06-26",
+"record_date": "2025-06-25",
+"final": true
+}
+],
+"decision_date": "2025-04-21",
+"gm_date": "2025-05-16"
+},
+"1577389": {
+"symbol": "TAVHL",
+"published": "27.03.2026 14:27:10",
+"summary": "Kar Payı Dağıtım İşlemlerine İlişkin Bildirim",
+"disclosure": 1577389,
+"form": "2",
+"installments": [
+{
+"label": "1. Taksit",
+"gross_tl": 1.8049898,
+"ex_date": "2026-07-21",
+"pay_date": "2026-07-23",
+"record_date": "2026-07-22",
+"final": true
+},
+{
+"label": "2. Taksit",
+"gross_tl": 1.8049898,
+"ex_date": "2026-09-22",
+"pay_date": "2026-09-24",
+"record_date": "2026-09-23",
+"final": true
+}
+],
+"decision_date": "2026-02-17",
+"gm_date": "2026-03-27"
+},
+"1004306": {
+"symbol": "TKFEN",
+"published": "24.02.2022 23:02:51",
+"summary": "Kâr Payına İlişkin Yönetim Kurulu Kararı\n",
+"disclosure": 1004306,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.69375,
+"ex_date": "2022-04-26",
+"pay_date": "2022-04-28",
+"record_date": "2022-04-27",
+"final": false
+}
+],
+"decision_date": "2022-02-23",
+"gm_date": "2022-03-24"
+},
+"1449593": {
+"symbol": "TKFEN",
+"published": "17.06.2025 21:52:42",
+"summary": "Kar Payı Dağıtımına İlişkin Genel Kurulu Kararı",
+"disclosure": 1449593,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.331853,
+"ex_date": "2025-12-31",
+"pay_date": "2026-01-05",
+"record_date": "2026-01-02",
+"final": true
+}
+],
+"decision_date": "2025-06-16",
+"gm_date": "2025-06-17"
+},
+"1013604": {
+"symbol": "TURSG",
+"published": "29.03.2022 09:37:45",
+"summary": "Kesinleşen Nakit Kar Payı Hak Kullanım Tarihi bilgisi hk",
+"disclosure": 1013604,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.4564833,
+"ex_date": "2022-04-29",
+"pay_date": "2022-05-06",
+"record_date": "2022-05-05",
+"final": true
+}
+],
+"decision_date": "2022-02-28",
+"gm_date": "2022-03-28"
+},
+"1180430": {
+"symbol": "TURSG",
+"published": "03.08.2023 20:32:45",
+"summary": "Kar Dağıtım Kararının Genel Kurul'da Onaylanması hk",
+"disclosure": 1180430,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.1339237,
+"ex_date": "2023-09-04",
+"pay_date": "2023-09-06",
+"record_date": "2023-09-05",
+"final": true
+}
+],
+"decision_date": "2023-07-12",
+"gm_date": "2023-08-03"
+},
+"1295741": {
+"symbol": "TURSG",
+"published": "06.06.2024 20:42:45",
+"summary": "Kar Dağıtım Kararının Genel Kurul'da Onaylanması hk",
+"disclosure": 1295741,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.8609383,
+"ex_date": "2024-08-29",
+"pay_date": "2024-09-03",
+"record_date": "2024-09-02",
+"final": true
+}
+],
+"decision_date": "2024-05-09",
+"gm_date": "2024-06-06"
+},
+"1429650": {
+"symbol": "TURSG",
+"published": "25.04.2025 18:09:21",
+"summary": "Kar Dağıtım Kararının Genel Kurul'da Onaylanması hk",
+"disclosure": 1429650,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.4,
+"ex_date": "2025-08-28",
+"pay_date": "2025-09-01",
+"record_date": "2025-08-29",
+"final": true
+}
+],
+"decision_date": "2025-03-24",
+"gm_date": "2025-04-25"
+},
+"1589851": {
+"symbol": "TURSG",
+"published": "09.04.2026 13:22:07",
+"summary": "Kar Dağıtım Kararının Genel Kurul'da Onaylanması hk",
+"disclosure": 1589851,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.3,
+"ex_date": "2026-08-27",
+"pay_date": "2026-08-31",
+"record_date": "2026-08-28",
+"final": true
+}
+],
+"decision_date": "2026-03-13",
+"gm_date": "2026-04-09"
+},
+"1020680": {
+"symbol": "VESBE",
+"published": "14.04.2022 16:34:38",
+"summary": "2021 yılı Olağan Genel Kurul Toplantısı'nda Genel Kurul'un onayına sunulacak Yönetim Kurulu'nun Kâr Dağıtımı ve Kâr Dağıtım Tarihi Konusundaki Teklifi Hakkında",
+"disclosure": 1020680,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.436443,
+"ex_date": "2022-06-30",
+"pay_date": "2022-07-04",
+"record_date": "2022-07-01",
+"final": false
+}
+],
+"decision_date": "2022-04-12",
+"gm_date": "2022-05-11"
+},
+"1155132": {
+"symbol": "VESBE",
+"published": "31.05.2023 19:04:14",
+"summary": "Kâr Dağıtımı ve Kâr Dağıtım Tarihi Konusunda Yönetim Kurulu Teklifinin Görüşülerek Karara Bağlanması",
+"disclosure": 1155132,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.2205173,
+"ex_date": "2023-07-31",
+"pay_date": "2023-08-02",
+"record_date": "2023-08-01",
+"final": false
+}
+],
+"decision_date": "2023-05-03",
+"gm_date": "2023-05-31"
+},
+"1282211": {
+"symbol": "VESBE",
+"published": "06.05.2024 20:46:30",
+"summary": "Kar Payı Dağıtım İşlemlerine İlişkin Bildirim",
+"disclosure": 1282211,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.725926,
+"ex_date": "2024-07-25",
+"pay_date": "2024-07-29",
+"record_date": "2024-07-26",
+"final": false
+}
+],
+"decision_date": "2024-05-03",
+"gm_date": "2024-05-29"
+},
+"1429848": {
+"symbol": "VESBE",
+"published": "25.04.2025 23:16:25",
+"summary": "Yönetim Kurulu'nun Kar Payı Dağıtım Önerisi",
+"disclosure": 1429848,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.0438988,
+"ex_date": "2025-07-24",
+"pay_date": "2025-07-28",
+"record_date": "2025-07-25",
+"final": false
+}
+],
+"decision_date": "2025-04-25",
+"gm_date": null
+},
+"1128824": {
+"symbol": "AKBNK",
+"published": "28.03.2023 18:27:42",
+"summary": "2022 Yılı Kârının Dağıtımı Hakkında.",
+"disclosure": 1128824,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 1.73,
+"ex_date": "2023-03-30",
+"pay_date": "2023-04-03",
+"record_date": "2023-03-31",
+"final": true
+}
+],
+"decision_date": "2023-02-27",
+"gm_date": "2023-03-28"
+},
+"1257652": {
+"symbol": "AKBNK",
+"published": "11.03.2024 18:22:56",
+"summary": "Kar Payı Dağıtımına İlişkin Yönetim Kurulu Kararı.",
+"disclosure": 1257652,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 1.9175,
+"ex_date": "2024-03-26",
+"pay_date": "2024-03-28",
+"record_date": "2024-03-27",
+"final": false
+}
+],
+"decision_date": "2024-03-08",
+"gm_date": "2024-03-22"
+},
+"1397895": {
+"symbol": "AKBNK",
+"published": "03.03.2025 09:39:20",
+"summary": "Kar Payı Dağıtımına İlişkin Yönetim Kurulu Kararı.",
+"disclosure": 1397895,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 1.222,
+"ex_date": "2025-03-26",
+"pay_date": "2025-03-28",
+"record_date": "2025-03-27",
+"final": false
+}
+],
+"decision_date": "2025-03-03",
+"gm_date": "2025-03-24"
+},
+"1024434": {
+"symbol": "ALARK",
+"published": "27.04.2022 18:29:05",
+"summary": "Nakit Kar Payı Ödeme Tarihi\n\n",
+"disclosure": 1024434,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.23,
+"ex_date": "2022-05-06",
+"pay_date": "2022-05-10",
+"record_date": "2022-05-09",
+"final": true
+}
+],
+"decision_date": "2022-03-30",
+"gm_date": "2022-04-27"
+},
+"1141395": {
+"symbol": "ALARK",
+"published": "26.04.2023 18:42:01",
+"summary": "2022 Yılı Kar Payı Dağıtımına İlişkin Yönetim Kurulu Kararı\n",
+"disclosure": 1141395,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.33,
+"ex_date": "2023-05-31",
+"pay_date": "2023-06-02",
+"record_date": "2023-06-01",
+"final": false
+}
+],
+"decision_date": "2023-04-26",
+"gm_date": "2023-05-29"
+},
+"1425400": {
+"symbol": "ALARK",
+"published": "14.04.2025 20:50:03",
+"summary": "Nakit Kar Payı Ödeme Tarihi\n",
+"disclosure": 1425400,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 2.6,
+"ex_date": "2025-04-17",
+"pay_date": "2025-04-21",
+"record_date": "2025-04-18",
+"final": true
+}
+],
+"decision_date": "2025-03-14",
+"gm_date": "2025-04-14"
+},
+"1592462": {
+"symbol": "ALARK",
+"published": "13.04.2026 19:17:22",
+"summary": "Nakit Kar Payı Ödeme Tarihi",
+"disclosure": 1592462,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 3.0532068,
+"ex_date": "2026-05-04",
+"pay_date": "2026-05-06",
+"record_date": "2026-05-05",
+"final": true
+}
+],
+"decision_date": "2026-03-16",
+"gm_date": "2026-04-13"
+},
+"1013693": {
+"symbol": "DOAS",
+"published": "29.03.2022 15:29:04",
+"summary": "2021 Faaliyet Yılı Kar Dağıtımı Genel Kurul Kararı",
+"disclosure": 1013693,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 5.6818181,
+"ex_date": null,
+"pay_date": null,
+"record_date": null,
+"final": false
+}
+],
+"decision_date": "2022-02-28",
+"gm_date": "2022-03-29"
+},
+"1207319": {
+"symbol": "DOAS",
+"published": "17.10.2023 18:44:57",
+"summary": "Yönetim Kurulunun Kar Dağıtımı Teklifi",
+"disclosure": 1207319,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 5.6818181,
+"ex_date": "2023-11-24",
+"pay_date": "2023-11-28",
+"record_date": "2023-11-27",
+"final": false
+}
+],
+"decision_date": "2023-10-17",
+"gm_date": "2023-11-20"
+},
+"1117888": {
+"symbol": "DOAS",
+"published": "28.02.2023 19:20:53",
+"summary": "Yönetim Kurulunun 2022 Faaliyet Yılı Kar Dağıtımı Teklifi",
+"disclosure": 1117888,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 9.090909,
+"ex_date": null,
+"pay_date": null,
+"record_date": null,
+"final": false
+}
+],
+"decision_date": "2023-02-28",
+"gm_date": null
+},
+"1438383": {
+"symbol": "DOAS",
+"published": "13.05.2025 13:00:07",
+"summary": "Temettü Ödeme Tarihinin Belirlenmesi Hakkında",
+"disclosure": 1438383,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 27.2727272,
+"ex_date": "2025-05-20",
+"pay_date": "2025-05-22",
+"record_date": "2025-05-21",
+"final": false
+}
+],
+"decision_date": "2025-02-28",
+"gm_date": "2025-03-27"
+},
+"1589325": {
+"symbol": "DOAS",
+"published": "08.04.2026 19:00:19",
+"summary": "Temettü Ödeme Tarihinin Belirlenmesi Hakkında",
+"disclosure": 1589325,
+"form": "2",
+"installments": [
+{
+"label": "1. Taksit",
+"gross_tl": 15.0,
+"ex_date": "2026-04-13",
+"pay_date": "2026-04-15",
+"record_date": "2026-04-14",
+"final": false
+},
+{
+"label": "2. Taksit",
+"gross_tl": 15.0,
+"ex_date": "2026-08-13",
+"pay_date": "2026-08-17",
+"record_date": "2026-08-14",
+"final": false
+}
+],
+"decision_date": "2026-02-27",
+"gm_date": "2026-03-26"
+},
+"1014187": {
+"symbol": "ENJSA",
+"published": "30.03.2022 18:36:37",
+"summary": "2021 Yılına Ait Karın Kullanım Şekli ile İlgili Genel Kurul Kararı",
+"disclosure": 1014187,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 1.24,
+"ex_date": "2022-04-11",
+"pay_date": "2022-04-13",
+"record_date": "2022-04-12",
+"final": true
+}
+],
+"decision_date": "2022-02-18",
+"gm_date": "2022-03-30"
+},
+"1129463": {
+"symbol": "ENJSA",
+"published": "29.03.2023 17:46:20",
+"summary": "2022 Yılına Ait Karın Kullanım Şekli ile İlgili Genel Kurul Kararı",
+"disclosure": 1129463,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 2.3,
+"ex_date": "2023-04-12",
+"pay_date": "2023-04-14",
+"record_date": "2023-04-13",
+"final": true
+}
+],
+"decision_date": "2023-02-23",
+"gm_date": "2023-03-29"
+},
+"1257268": {
+"symbol": "ENJSA",
+"published": "09.03.2024 00:27:05",
+"summary": "Genel Kurula Kar Payı Dağıtım Önerisi",
+"disclosure": 1257268,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 2.79,
+"ex_date": "2024-05-30",
+"pay_date": "2024-06-03",
+"record_date": "2024-05-31",
+"final": false
+}
+],
+"decision_date": "2024-03-08",
+"gm_date": null
+},
+"1575612": {
+"symbol": "ENJSA",
+"published": "25.03.2026 16:36:27",
+"summary": "2025 Yılına Ait Karın Kullanım Şekli ile İlgili Genel Kurul Kararı",
+"disclosure": 1575612,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 5.08,
+"ex_date": "2026-04-13",
+"pay_date": "2026-04-15",
+"record_date": "2026-04-14",
+"final": true
+}
+],
+"decision_date": "2026-03-02",
+"gm_date": "2026-03-25"
+},
+"1156606": {
+"symbol": "SOKM",
+"published": "06.06.2023 21:38:22",
+"summary": "Kar Payı Dağıtım İşlemlerine İlişkin Bildirim",
+"disclosure": 1156606,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 0.5056549,
+"ex_date": null,
+"pay_date": null,
+"record_date": null,
+"final": false
+}
+],
+"decision_date": "2023-05-04",
+"gm_date": "2023-06-06"
+},
+"1273261": {
+"symbol": "SOKM",
+"published": "16.04.2024 22:23:25",
+"summary": "Kar Payı Dağıtım Teklifi",
+"disclosure": 1273261,
+"form": "2",
+"installments": [
+{
+"label": "1. Taksit",
+"gross_tl": 1.6855163,
+"ex_date": "2024-07-01",
+"pay_date": "2024-07-03",
+"record_date": "2024-07-02",
+"final": false
+},
+{
+"label": "2. Taksit",
+"gross_tl": 0.8427581,
+"ex_date": "2024-10-01",
+"pay_date": "2024-10-03",
+"record_date": "2024-10-02",
+"final": false
+}
+],
+"decision_date": "2024-04-16",
+"gm_date": null
+},
+"1614941": {
+"symbol": "ULKER",
+"published": "08.06.2026 18:31:41",
+"summary": "KAR DAĞITIM KARARINA İLİŞKİN  GENEL KURUL SONUCU",
+"disclosure": 1614941,
+"form": "Peşin",
+"installments": [
+{
+"label": "Peşin",
+"gross_tl": 5.7328416,
+"ex_date": "2026-06-19",
+"pay_date": "2026-06-23",
+"record_date": "2026-06-22",
+"final": true
+}
+],
+"decision_date": "2026-05-11",
+"gm_date": "2026-06-08"
+}
+},
+"done": {}
+}

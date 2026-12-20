@@ -1,0 +1,57 @@
+/**
+ * Fixture verisiyle çalışan sağlayıcılar. Dosya sistemi kullanmaz (React Native'de de çalışır):
+ * veriyi kurucuya JSON olarak verin.
+ */
+import type { CorporateEvent, CpiSeries, FxSnapshot, ISODate, NewsItem, PricePoint, Quote } from '../types';
+import type { DisclosureProvider, FundProvider, FxProvider, MacroProvider, MarketDataProvider, Providers } from './index';
+
+export interface MockData {
+  quotes: Quote[];
+  fx: FxSnapshot;
+  fxHistory?: Record<string, Record<ISODate, number>>;
+  history: Record<string, PricePoint[]>;
+  events: CorporateEvent[];
+  news: NewsItem[];
+  cpi: CpiSeries;
+  rates: Record<string, number>;
+  funds?: { code: string; name: string; kind: string; expenseRatio?: number }[];
+}
+
+export function createMockProviders(d: MockData): Providers {
+  const market: MarketDataProvider = {
+    name: 'mock',
+    async getQuotes(ids) { return d.quotes.filter((q) => ids.includes(q.instrumentId)); },
+    async getHistory(id, from, to) {
+      return (d.history[id] ?? []).filter((p) => p.date >= from && (!to || p.date <= to));
+    },
+  };
+  const fx: FxProvider = {
+    name: 'mock',
+    async getSnapshot() { return d.fx; },
+    async getRateOn(base, date) {
+      const series = d.fxHistory?.[base] ?? {};
+      const key = Object.keys(series).filter((k) => k <= date).sort().pop();
+      return key ? series[key]! : d.fx.toTRY[base];
+    },
+  };
+  const funds: FundProvider = {
+    name: 'mock',
+    async getFundQuotes(codes) { return d.quotes.filter((q) => codes.some((c) => q.instrumentId === `TEFAS:${c}`)); },
+    async getFundInfo(code) { return d.funds?.find((f) => f.code === code) ?? null; },
+  };
+  const disclosures: DisclosureProvider = {
+    name: 'mock',
+    async getNews(ids, since) {
+      return d.news.filter((n) => n.source.publishedAt >= since && (ids.length === 0 || n.instrumentIds.length === 0 || n.instrumentIds.some((i) => ids.includes(i))));
+    },
+    async getCorporateEvents(ids, from, to) {
+      return d.events.filter((e) => ids.includes(e.instrumentId) && e.date >= from && e.date <= to);
+    },
+  };
+  const macro: MacroProvider = {
+    name: 'mock',
+    async getCpi(fromMonth) { return Object.fromEntries(Object.entries(d.cpi).filter(([k]) => k >= fromMonth)); },
+    async getRates() { return d.rates; },
+  };
+  return { market, fx, funds, disclosures, macro };
+}

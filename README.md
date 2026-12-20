@@ -1,7 +1,25 @@
 # Hayvar
 
-ABD ve BIST hisseleri için değerleme, finansal sağlık skoru, tarayıcı, alarmlar ve yapay zekâ
-asistanı sunan, planlarla fiyatlandırılabilir bir yatırım analiz uygulaması.
+Türkiye odaklı, çoklu varlık destekli (BIST, TEFAS, ABD ETF/hisse, altın, nakit, borç, kira
+sertifikası) finansal karar destek uygulaması. Emir iletmez. Planlarla fiyatlandırılabilir.
+
+| Klasör | İçerik |
+|---|---|
+| `apps/mobile` | Expo (React Native) mobil uygulama |
+| `packages/core` | TypeScript çekirdek: tipler, hesaplamalar, biçim, gizlilik, uyum, alarm, brifing, kartlar, adaptörler |
+| `backend` | Python (FastAPI) veri katmanı: fiyat, finansal, kur, plan/özellik matrisi |
+| `docs/MVP-PLAN.md` | Kapsam, durum ve sonraki adımlar |
+
+## Mobil ve çekirdek
+
+```bash
+npm install
+npm test                                   # çekirdek birim testleri (vitest)
+cd apps/mobile && npx expo start           # Expo Go ile telefonda açın
+EXPO_PUBLIC_API_URL=http://<bilgisayar-ip>:8000 npx expo start   # backend'e bağlı
+```
+
+`EXPO_PUBLIC_API_URL` verilmezse uygulama örnek veriyle çalışır.
 
 ## Durum
 

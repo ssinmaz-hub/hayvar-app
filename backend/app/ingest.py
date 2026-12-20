@@ -134,17 +134,17 @@ def _add_derived(rows: list[dict]) -> list[dict]:
 
 
 def load_financials_us(s: Session, security: Security, cik_map: dict[str, str], fx: FxTable) -> int:
-    cik = security.cik or cik_map.get(security.symbol)
+    # Güncel SEC listesi önce gelir: şirket yeni CIK almış olabilir (ör. holding yapısına geçiş).
+    cik = cik_map.get(security.symbol) or security.cik
     if not cik:
         _note(security, "SEC CIK numarası bulunamadı; finansallar yüklenmedi")
         s.commit()
         return 0
-    facts = sec.company_facts(cik)
+    rows, facts = sec.merged_annual_facts(cik)
     security.cik = cik
     entity = facts.get("entityName", "")
     if security.name and not _names_match(entity, security.name):
         _note(security, f"SEC şirket adı ({entity}) liste adıyla uyuşmuyor; CIK'i doğrulayın")
-    rows = sec.annual_facts(facts)
     for r in rows:
         r["source"] = "sec"
         if r["metric"] == "capex":  # Yahoo ile aynı işaret: yatırım harcaması negatif

@@ -1,0 +1,45 @@
+{
+  "_note": "ÖRNEK VERİ. Fiyatlar, kurlar ve işlemler gösterim amaçlıdır; gerçek piyasa verisi değildir.",
+  "id": "demo",
+  "name": "Örnek portföy",
+  "instruments": [
+    { "id": "BIST:THYAO", "symbol": "THYAO", "name": "Türk Hava Yolları", "assetClass": "bist_equity", "currency": "TRY", "unit": "share" },
+    { "id": "BIST:ASELS", "symbol": "ASELS", "name": "Aselsan", "assetClass": "bist_equity", "currency": "TRY", "unit": "share" },
+    { "id": "BIST:BIMAS", "symbol": "BIMAS", "name": "BİM Mağazalar", "assetClass": "bist_equity", "currency": "TRY", "unit": "share" },
+    { "id": "TEFAS:ORN", "symbol": "ORN", "name": "Örnek Hisse Senedi Yoğun Fon", "assetClass": "tefas_fund", "currency": "TRY", "unit": "unit", "fundKind": "hisse_yogun" },
+    { "id": "TEFAS:ORP", "symbol": "ORP", "name": "Örnek Para Piyasası Fonu", "assetClass": "tefas_fund", "currency": "TRY", "unit": "unit", "fundKind": "para_piyasasi" },
+    { "id": "US:QQQ", "symbol": "QQQ", "name": "Invesco QQQ Trust", "assetClass": "us_etf", "currency": "USD", "unit": "share", "etfKind": "index" },
+    { "id": "US:TQQQ", "symbol": "TQQQ", "name": "ProShares UltraPro QQQ", "assetClass": "us_etf", "currency": "USD", "unit": "share", "etfKind": "leveraged", "leverage": 3 },
+    { "id": "XAU:GRAM", "symbol": "GRAM", "name": "Gram altın", "assetClass": "gold", "currency": "TRY", "unit": "gram" },
+    { "id": "SUKUK:ORK", "symbol": "ORK", "name": "Örnek Kira Sertifikası", "assetClass": "sukuk", "currency": "TRY", "unit": "unit" }
+  ],
+  "transactions": [
+    { "id": "t01", "instrumentId": "BIST:THYAO", "type": "buy", "date": "2024-03-11", "quantity": 100, "price": 290, "commission": 58, "currency": "TRY", "fxToTRY": 1, "usdTRY": 32.1 },
+    { "id": "t02", "instrumentId": "BIST:THYAO", "type": "buy", "date": "2025-04-08", "quantity": 50, "price": 270, "commission": 27, "currency": "TRY", "fxToTRY": 1, "usdTRY": 38.0 },
+    { "id": "t03", "instrumentId": "BIST:THYAO", "type": "sell", "date": "2025-10-15", "quantity": 40, "price": 320, "commission": 25.6, "currency": "TRY", "fxToTRY": 1, "usdTRY": 41.8 },
+    { "id": "t04", "instrumentId": "BIST:ASELS", "type": "buy", "date": "2024-09-02", "quantity": 200, "price": 62, "commission": 24.8, "currency": "TRY", "fxToTRY": 1, "usdTRY": 34.0 },
+    { "id": "t05", "instrumentId": "BIST:ASELS", "type": "dividend", "date": "2025-06-20", "amount": 220, "currency": "TRY", "fxToTRY": 1, "usdTRY": 39.6 },
+    { "id": "t06", "instrumentId": "BIST:ASELS", "type": "tax_withheld", "date": "2025-06-20", "amount": 33, "currency": "TRY", "fxToTRY": 1, "usdTRY": 39.6 },
+    { "id": "t07", "instrumentId": "BIST:BIMAS", "type": "buy", "date": "2025-01-14", "quantity": 30, "price": 520, "commission": 15.6, "currency": "TRY", "fxToTRY": 1, "usdTRY": 35.4 },
+    { "id": "t08", "instrumentId": "TEFAS:ORN", "type": "buy", "date": "2024-06-03", "quantity": 5000, "price": 2.1, "currency": "TRY", "fxToTRY": 1, "usdTRY": 32.3 },
+    { "id": "t09", "instrumentId": "TEFAS:ORP", "type": "buy", "date": "2025-08-01", "quantity": 20000, "price": 1.0, "currency": "TRY", "fxToTRY": 1, "usdTRY": 40.7 },
+    { "id": "t10", "instrumentId": "US:QQQ", "type": "buy", "date": "2024-05-20", "quantity": 10, "price": 450, "commission": 1.5, "currency": "USD", "fxToTRY": 32.2, "usdTRY": 32.2 },
+    { "id": "t11", "instrumentId": "US:QQQ", "type": "dividend", "date": "2025-12-24", "amount": 8.5, "currency": "USD", "fxToTRY": 42.9, "usdTRY": 42.9 },
+    { "id": "t12", "instrumentId": "US:QQQ", "type": "tax_withheld", "date": "2025-12-24", "amount": 1.7, "currency": "USD", "fxToTRY": 42.9, "usdTRY": 42.9 },
+    { "id": "t13", "instrumentId": "US:TQQQ", "type": "buy", "date": "2025-02-18", "quantity": 15, "price": 90, "commission": 1.5, "currency": "USD", "fxToTRY": 36.4, "usdTRY": 36.4 },
+    { "id": "t14", "instrumentId": "US:QQQ", "type": "custody_fee", "date": "2025-12-31", "amount": 5, "currency": "USD", "fxToTRY": 43.0, "usdTRY": 43.0 },
+    { "id": "t15", "instrumentId": "XAU:GRAM", "type": "buy", "date": "2024-11-05", "quantity": 20, "price": 2950, "currency": "TRY", "fxToTRY": 1, "usdTRY": 34.3 },
+    { "id": "t16", "instrumentId": "SUKUK:ORK", "type": "buy", "date": "2025-09-10", "quantity": 100, "price": 100, "currency": "TRY", "fxToTRY": 1, "usdTRY": 41.3 },
+    { "id": "t17", "instrumentId": "SUKUK:ORK", "type": "coupon", "date": "2026-03-10", "amount": 1800, "currency": "TRY", "fxToTRY": 1, "usdTRY": 44.5 }
+  ],
+  "cash": [
+    { "id": "c1", "name": "Vadesiz TL", "currency": "TRY", "amount": 15000, "assetClass": "cash" },
+    { "id": "c2", "name": "Döviz hesabı", "currency": "USD", "amount": 1200, "assetClass": "cash" },
+    { "id": "c3", "name": "32 gün vadeli", "currency": "TRY", "amount": 50000, "assetClass": "deposit", "annualRate": 0.38, "maturityDate": "2027-01-10" }
+  ],
+  "liabilities": [
+    { "id": "l1", "name": "Kredi kartı", "kind": "credit_card", "currency": "TRY", "outstanding": 12500, "nextPaymentDate": "2027-01-05", "nextPaymentAmount": 12500 },
+    { "id": "l2", "name": "İhtiyaç kredisi", "kind": "consumer_loan", "currency": "TRY", "outstanding": 40000, "annualRate": 0.52, "nextPaymentDate": "2027-01-15", "nextPaymentAmount": 4200 }
+  ],
+  "targets": { "bist_equity": 0.35, "us_etf": 0.25, "tefas_fund": 0.15, "gold": 0.10 }
+}

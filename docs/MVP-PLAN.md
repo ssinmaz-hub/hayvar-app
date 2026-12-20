@@ -1,0 +1,57 @@
+# Hayvar — MVP geliştirme planı
+
+Türkiye odaklı, çoklu varlık destekli finansal karar destek uygulaması. Emir iletmez; hızlı
+doğrulama, tek ekranda netlik ve düşük sürtünmeli karar desteği sunar.
+
+## Mimari
+
+```
+apps/mobile (Expo, React Native)  ──►  packages/core (TypeScript)  ◄──  ileride: web / SEO sayfaları
+        │                                   tipler, hesaplamalar, biçim, gizlilik, uyum,
+        │                                   alarmlar, brifing, kartlar, büyüme, adaptörler
+        ▼
+backend (Python, FastAPI)  ─►  SEC EDGAR · Yahoo · Nasdaq Trader   (+ TODO: KAP, TEFAS, TCMB EVDS, TÜİK)
+   fiyat, finansal, kur, plan/özellik matrisi
+```
+
+**Neden iki dil?** Repoda çalışan bir Python veri katmanı vardı; ikinci bir TypeScript sunucusu
+yazmak yerine hesaplama ve tipler ortak TS paketine kondu. Mobil ve ileride web aynı kodu
+kullanır. Sunucu tarafında TS gerekirse (ör. alarm zamanlayıcısı) aynı paket Node'da çalışır.
+
+## Durum
+
+| Alan | MVP (bu adım) | Kalan |
+|---|---|---|
+| Birleşik portföy & net değer | ✅ FIFO pozisyon, TL/USD görünüm, tarihî kurla maliyet, dağılım, borçlar | İşlem girişi ekranı, aracı kurum CSV içe aktarımı |
+| Gerçek getiri, maliyet, vergi | ✅ Komisyon/saklama/stopaj, kur etkisi ayrıştırma, TÜFE ile reel getiri, tarihli vergi kuralları | Vergi kurallarının resmî kaynaktan doğrulanması, yıllık beyan eşikleri |
+| Akıllı alarmlar | ✅ 9 tür: fiyat, % hareket, bilanço/temettü tarihi, ağırlık sapması, kur, faiz, maksimum düşüş | Sunucuda zamanlanmış değerlendirme + push bildirimi, kural formu |
+| Açıklanabilir AI özetleri | ✅ Kaynak bağlantılı kart sözleşmesi, kural tabanlı üretici, uyum doğrulaması | Claude ile özet (backend), KAP bağlantısı |
+| Güvenlik & izin şeffaflığı | ✅ Biyometrik kilit, 60 sn otomatik kilit, şifreli yerel depo, izin ekranı, PII'siz log | Gerçek oturum yönetimi (giriş sistemi), açık bankacılık |
+| Karar kartları | ✅ Tutarsız kart (otomatik denetim), 4:5 görsel, denetim kodu, paylaşım | Çarpanlar (F/K, PD/DD) için hesaplama motoru |
+| Sabah/akşam brifingi | ✅ Kaynaklı, tarih damgalı, maskeli, ≤2 dk | Endeksler (XU100, S&P 500), zamanlanmış push |
+| Veride doğrulama kartı | ✅ Dönem getirisi, maksimum düşüş, kaldıraç uyarısı | Çarpanlar, dağıtım oranı, fon ücretleri (TEFAS) |
+| Uyum & itibar koruması | ✅ Getiri vaadi/yönlendirme denetimi, uyarı metinleri, tarih damgası | Hukuki gözden geçirme (SPK) |
+| Anonim kıyaslama | ✅ Yüzdelik hesap, k-anonimlik eşiği | Sunucuda oran dağılımı toplama (izinli kullanıcılar) |
+| Deep-link & attribution | ✅ Uygulama/web bağlantısı çözümleme, UTM, ilk/son dokunuş | Ertelenmiş deep link (MMP / Install Referrer), web sitesi |
+| SEO/ASO şemaları | ✅ Temettü takvimi ve fon karşılaştırma JSON-LD | Web sayfaları |
+| Planlar | ✅ Backend'de özellik matrisi, alarm türleri plana bağlı | Uygulama içi plan ekranı, ödeme |
+
+## Sonraki adımlar (öneri sırası)
+
+1. **İşlem girişi ve içe aktarma**: kullanıcının kendi portföyü (şifreli depoda), aracı kurum CSV'si.
+2. **Hesaplama motoru (backend)**: F/K, PD/DD, FD/FAVÖK, temettü verimi, dağıtım oranı → doğrulama kartına.
+3. **KAP ve TEFAS bağlantısı**: ağ izni ve kullanım şartları kontrolü gerekli.
+4. **TCMB EVDS**: resmî kur, TÜFE, politika faizi (API anahtarı gerekir).
+5. **Alarm zamanlayıcısı + push bildirimi** (expo-notifications).
+6. **Giriş sistemi, oturum yönetimi, plan ekranı**.
+7. **Claude ile açıklanabilir özet** (kaynak dışına çıkmayan, cümle başına kaynak numaralı).
+
+## Bilinen sınırlar
+
+- Örnek verideki fiyatlar, işlemler, TEFAS fon kodları (ORN, ORP) ve kira sertifikası (ORK)
+  gösterim amaçlıdır.
+- Vergi oranları `packages/core/src/tax` içinde **doğrulanmamış** olarak işaretlidir; uygulama
+  bunları "doğrulanmadı" notuyla gösterir. Oranı bilinmeyenler için tahmin yapılmaz.
+- BIST finansalları yalnızca ~4 yıllık; 2023 sonrası TMS 29 (enflasyon muhasebesi) nedeniyle
+  TL rakamlar yıllar arasında doğrudan karşılaştırılamaz.
+- Web sürümünde biyometrik kilit ve şifreli depo yoktur (yalnızca önizleme içindir).

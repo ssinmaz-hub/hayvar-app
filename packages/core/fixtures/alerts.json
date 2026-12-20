@@ -1,0 +1,9 @@
+[
+  { "id": "a1", "kind": "price_above", "target": "BIST:THYAO", "threshold": 335, "enabled": true, "createdAt": "2026-12-01T08:00:00Z" },
+  { "id": "a2", "kind": "pct_move", "target": "US:TQQQ", "threshold": 0.025, "enabled": true, "createdAt": "2026-12-01T08:00:00Z", "repeat": { "cooldownHours": 20 } },
+  { "id": "a3", "kind": "dividend_date", "target": "BIST:ASELS", "threshold": 7, "enabled": true, "createdAt": "2026-12-01T08:00:00Z" },
+  { "id": "a4", "kind": "weight_drift", "target": "us_etf", "threshold": 0.05, "targetWeight": 0.25, "enabled": true, "createdAt": "2026-12-01T08:00:00Z" },
+  { "id": "a5", "kind": "fx_threshold", "target": "USDTRY", "threshold": 50, "direction": "above", "enabled": true, "createdAt": "2026-12-01T08:00:00Z" },
+  { "id": "a6", "kind": "max_drawdown", "target": "US:TQQQ", "threshold": 0.08, "enabled": true, "createdAt": "2026-12-01T08:00:00Z" },
+  { "id": "a7", "kind": "earnings_date", "target": "BIST:THYAO", "threshold": 14, "enabled": true, "createdAt": "2026-12-01T08:00:00Z" }
+]

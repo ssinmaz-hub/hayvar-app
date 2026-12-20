@@ -48,4 +48,4 @@ def test_matrix_shape(s):
     m = P.matrix(s)
     assert [p["key"] for p in m["plans"]] == ["free", "pro", "pro_plus"]
     alerts = [f for f in m["features"] if f["category"] == "alarm"]
-    assert len(alerts) == 6 and all(set(f["plans"]) == {"free", "pro", "pro_plus"} for f in alerts)
+    assert len(alerts) == 9 and all(set(f["plans"]) == {"free", "pro", "pro_plus"} for f in alerts)

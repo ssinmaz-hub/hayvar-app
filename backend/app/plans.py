@@ -56,6 +56,12 @@ DEFAULT_FEATURES = [
      {"free": (False, None), "pro": (True, 10), "pro_plus": (True, None)}),
     ("alert_earnings", "Bilanço hatırlatma", "alarm", "limit", "adet", "Bilanço açıklanmadan önce",
      {"free": (True, 1), "pro": (True, 20), "pro_plus": (True, None)}),
+    ("alert_drift", "Ağırlık sapması alarmı", "alarm", "limit", "adet", "Varlık dağılımı hedeften sapınca",
+     {"free": (False, None), "pro": (True, 5), "pro_plus": (True, None)}),
+    ("alert_macro", "Kur / faiz eşiği alarmı", "alarm", "limit", "adet", "USD/TRY veya faiz eşiği aşılınca",
+     {"free": (True, 1), "pro": (True, 10), "pro_plus": (True, None)}),
+    ("alert_drawdown", "Maksimum düşüş alarmı", "alarm", "limit", "adet", "Zirveden düşüş eşiği aşılınca",
+     {"free": (False, None), "pro": (True, 10), "pro_plus": (True, None)}),
     ("ads_free", "Reklamsız", "genel", "bool", None, "Reklam gösterilmez",
      {"free": (False, None), "pro": (True, None), "pro_plus": (True, None)}),
 ]

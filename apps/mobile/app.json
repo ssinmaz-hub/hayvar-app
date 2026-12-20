@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "Hayvar",
+    "slug": "hayvar",
+    "scheme": "hayvar",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.hayvar.test",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Uygulamayı açmak ve kritik işlemleri onaylamak için Face ID kullanılır."
+      },
+      "associatedDomains": ["applinks:hayvar.app"]
+    },
+    "android": {
+      "package": "app.hayvar.test",
+      "adaptiveIcon": {
+        "backgroundColor": "#0B1F33",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [{ "scheme": "https", "host": "hayvar.app" }],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "plugins": [
+      "expo-secure-store",
+      ["expo-local-authentication", { "faceIDPermission": "Uygulamayı açmak ve kritik işlemleri onaylamak için Face ID kullanılır." }]
+    ],
+    "web": { "favicon": "./assets/favicon.png" }
+  }
+}

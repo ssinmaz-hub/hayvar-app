@@ -1,0 +1,49 @@
+{
+  "_note": "ÖRNEK VERİ. Gösterim amaçlıdır.",
+  "quotes": [
+    { "instrumentId": "BIST:THYAO", "price": 337.75, "prevClose": 331.0, "currency": "TRY", "asOf": "2026-12-18T15:10:00Z", "delayedMinutes": 15, "source": "örnek" },
+    { "instrumentId": "BIST:ASELS", "price": 354.25, "prevClose": 360.5, "currency": "TRY", "asOf": "2026-12-18T15:10:00Z", "delayedMinutes": 15, "source": "örnek" },
+    { "instrumentId": "BIST:BIMAS", "price": 390.5, "prevClose": 392.0, "currency": "TRY", "asOf": "2026-12-18T15:10:00Z", "delayedMinutes": 15, "source": "örnek" },
+    { "instrumentId": "TEFAS:ORN", "price": 3.42, "prevClose": 3.40, "currency": "TRY", "asOf": "2026-12-18T15:00:00Z", "source": "örnek" },
+    { "instrumentId": "TEFAS:ORP", "price": 1.36, "prevClose": 1.359, "currency": "TRY", "asOf": "2026-12-18T15:00:00Z", "source": "örnek" },
+    { "instrumentId": "US:QQQ", "price": 610.0, "prevClose": 604.2, "currency": "USD", "asOf": "2026-12-18T21:00:00Z", "delayedMinutes": 15, "source": "örnek" },
+    { "instrumentId": "US:TQQQ", "price": 112.0, "prevClose": 108.9, "currency": "USD", "asOf": "2026-12-18T21:00:00Z", "delayedMinutes": 15, "source": "örnek" },
+    { "instrumentId": "XAU:GRAM", "price": 6150, "prevClose": 6120, "currency": "TRY", "asOf": "2026-12-18T20:00:00Z", "source": "örnek" },
+    { "instrumentId": "SUKUK:ORK", "price": 104.2, "prevClose": 104.1, "currency": "TRY", "asOf": "2026-12-18T15:00:00Z", "source": "örnek" }
+  ],
+  "fx": { "asOf": "2026-12-19T09:00:00Z", "toTRY": { "TRY": 1, "USD": 51.365, "EUR": 55.19 }, "source": "örnek" },
+  "fxHistory": { "USD": { "2024-01-02": 29.9, "2025-01-02": 35.3, "2026-01-02": 43.0, "2026-12-18": 51.365 } },
+  "cpi": {
+    "2024-01": 1984.0, "2024-03": 2139.5, "2024-05": 2302.0, "2024-06": 2338.0, "2024-09": 2526.0, "2024-11": 2657.0,
+    "2025-01": 2819.0, "2025-02": 2881.0, "2025-04": 3030.0, "2025-06": 3132.0, "2025-08": 3271.0, "2025-09": 3346.0,
+    "2025-10": 3395.0, "2025-12": 3480.0, "2026-03": 3640.0, "2026-06": 3790.0, "2026-09": 3930.0, "2026-11": 4040.0
+  },
+  "rates": { "TCMB_POLICY": 0.38, "DEPOSIT_32D_AVG": 0.36 },
+  "history": {
+    "BIST:THYAO": [
+      { "date": "2026-01-02", "value": 300 }, { "date": "2026-02-02", "value": 330 }, { "date": "2026-03-02", "value": 355 },
+      { "date": "2026-04-01", "value": 310 }, { "date": "2026-05-04", "value": 284 }, { "date": "2026-06-01", "value": 298 },
+      { "date": "2026-07-01", "value": 320 }, { "date": "2026-08-03", "value": 341 }, { "date": "2026-09-01", "value": 360 },
+      { "date": "2026-10-01", "value": 352 }, { "date": "2026-11-02", "value": 344 }, { "date": "2026-12-18", "value": 337.75 }
+    ],
+    "US:TQQQ": [
+      { "date": "2026-01-02", "value": 95 }, { "date": "2026-03-02", "value": 120 }, { "date": "2026-04-15", "value": 71 },
+      { "date": "2026-06-01", "value": 88 }, { "date": "2026-09-01", "value": 118 }, { "date": "2026-11-02", "value": 126 },
+      { "date": "2026-12-18", "value": 112 }
+    ]
+  },
+  "events": [
+    { "instrumentId": "BIST:THYAO", "type": "earnings", "date": "2027-02-26", "source": { "title": "Finansal rapor takvimi", "url": "https://www.kap.org.tr/", "publisher": "KAP", "publishedAt": "2026-12-01T09:00:00Z" } },
+    { "instrumentId": "BIST:ASELS", "type": "dividend_ex", "date": "2026-12-24", "amountPerShare": 1.25, "currency": "TRY", "source": { "title": "Kâr payı dağıtım bildirimi (örnek)", "url": "https://www.kap.org.tr/", "publisher": "KAP", "publishedAt": "2026-12-10T16:30:00Z" } },
+    { "instrumentId": "SUKUK:ORK", "type": "coupon_pay", "date": "2027-03-10", "amountPerShare": 18, "currency": "TRY", "source": { "title": "İhraç belgesi (örnek)", "url": "https://www.kap.org.tr/", "publisher": "KAP", "publishedAt": "2025-09-01T09:00:00Z" } }
+  ],
+  "news": [
+    { "id": "n1", "instrumentIds": ["BIST:THYAO"], "category": "kap", "headline": "THY kasım ayı trafik sonuçlarını açıkladı (örnek)", "source": { "title": "Özel durum açıklaması", "url": "https://www.kap.org.tr/", "publisher": "KAP", "publishedAt": "2026-12-10T15:20:00Z" } },
+    { "id": "n2", "instrumentIds": [], "category": "macro", "headline": "TCMB faiz kararı açıklandı (örnek)", "source": { "title": "Basın duyurusu", "url": "https://www.tcmb.gov.tr/", "publisher": "TCMB", "publishedAt": "2026-12-11T11:00:00Z" } },
+    { "id": "n3", "instrumentIds": ["BIST:ASELS"], "category": "kap", "headline": "Aselsan yeni sözleşme imzaladı (örnek)", "source": { "title": "Yeni iş ilişkisi", "url": "https://www.kap.org.tr/", "publisher": "KAP", "publishedAt": "2026-12-17T17:45:00Z" } }
+  ],
+  "funds": [
+    { "code": "ORN", "name": "Örnek Hisse Senedi Yoğun Fon", "kind": "hisse_yogun", "expenseRatio": 0.025 },
+    { "code": "ORP", "name": "Örnek Para Piyasası Fonu", "kind": "para_piyasasi", "expenseRatio": 0.012 }
+  ]
+}

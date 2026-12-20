@@ -1,0 +1,9 @@
+{
+  "name": "hayvar",
+  "private": true,
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "test": "npm test -w @hayvar/core",
+    "typecheck": "npm run typecheck -w @hayvar/core"
+  }
+}

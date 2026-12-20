@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from . import plans as P
 from .config import ADMIN_TOKEN
 from .db import SessionLocal, get_session, init_db
-from .models import FinancialFact, Plan, PriceBar, Security, User
+from .models import FinancialFact, FxRate, Plan, PriceBar, Security, User
 
 
 @asynccontextmanager
@@ -135,6 +135,32 @@ def get_financials(symbol: str, currency: str = Query("original", pattern="^(ori
             "currency": x.reporting_currency if currency == "original" else currency,
             "years": visible, "hidden_years": len(years) - len(visible),
             "rows": table, "quality_flags": flags}
+
+
+# ---------------------------------------------------------------- kurlar
+@app.get("/api/fx/latest")
+def fx_latest(s: Session = Depends(get_session)):
+    """Her para biriminin en son günlük kuru: 1 birim kaç TL."""
+    out, day = {}, None
+    for base in ("USD", "EUR"):
+        r = s.scalars(select(FxRate).where(FxRate.base == base, FxRate.quote == "TRY")
+                      .order_by(FxRate.day.desc()).limit(1)).first()
+        if r:
+            out[base] = r.rate
+            day = min(day, r.day) if day else r.day
+    if not out:
+        raise HTTPException(404, "Kur verisi yok")
+    return {"day": day, "rates": out}
+
+
+@app.get("/api/fx/{base}/{day}")
+def fx_on(base: str, day: date, s: Session = Depends(get_session)):
+    """Verilen gün veya öncesindeki son kur (hafta sonu/tatil için)."""
+    r = s.scalars(select(FxRate).where(FxRate.base == base.upper(), FxRate.quote == "TRY", FxRate.day <= day)
+                  .order_by(FxRate.day.desc()).limit(1)).first()
+    if not r:
+        raise HTTPException(404, "Kur bulunamadı")
+    return {"base": r.base, "day": r.day, "rate": r.rate}
 
 
 # ---------------------------------------------------------------- planlar (herkese açık)

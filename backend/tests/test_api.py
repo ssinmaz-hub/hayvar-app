@@ -52,3 +52,14 @@ def test_user_plan_switch_changes_entitlements(s):
     assert c.get("/api/me/entitlements", headers=h).json()["features"]["fair_value"]["enabled"] is False
     c.put(f"/api/admin/users/{uid}/plan", json={"plan": "pro"}, headers=A)
     assert c.get("/api/me/entitlements", headers=h).json()["features"]["fair_value"]["enabled"] is True
+
+
+def test_fx_endpoints(s):
+    from app.models import FxRate
+    s.add_all([FxRate(base="USD", quote="TRY", day=date(2026, 1, 2), rate=43.0),
+               FxRate(base="USD", quote="TRY", day=date(2026, 1, 5), rate=43.2),
+               FxRate(base="EUR", quote="TRY", day=date(2026, 1, 5), rate=50.1)])
+    s.commit()
+    c = TestClient(app)
+    assert c.get("/api/fx/latest").json() == {"day": "2026-01-05", "rates": {"USD": 43.2, "EUR": 50.1}}
+    assert c.get("/api/fx/USD/2026-01-04").json()["rate"] == 43.0   # hafta sonu -> önceki gün

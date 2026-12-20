@@ -1,0 +1,125 @@
+/**
+ * Paylaşılabilir karar kartları + "Veride doğrulama" kartı.
+ * Kart görüntüsü 4:5 oranındadır (Instagram akışı / carousel uyumlu). Tutar içermez;
+ * altta veri zamanı, varsayımlar, uyarı ve denetim kodu (fingerprint) bulunur.
+ * "Denetim modu" açıkken kartın üretim bilgileri de görüntüye eklenir.
+ */
+import React, { useMemo, useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { captureRef } from 'react-native-view-shot';
+import * as Sharing from 'expo-sharing';
+import { buildShareLink, formatTRDateTime, portfolioCard, stampFooter, verificationCard, type DecisionCard } from '@hayvar/core';
+import { AllocationBar, Card, Chip, Disclaimer, Legend, Notice } from '../components/ui';
+import { colors, font, radius, space } from '../theme';
+import { summarize, type AppData } from '../services/data';
+import { log } from '../services/logger';
+
+export function CardsScreen({ data, focusId }: { data: AppData; focusId?: string | null }) {
+  const holdings = data.portfolio.instruments;
+  const [selected, setSelected] = useState<string>(focusId ?? 'portfolio');
+  const [audit, setAudit] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const shotRef = useRef<React.ComponentRef<typeof View>>(null);
+
+  const card: DecisionCard | null = useMemo(() => {
+    try {
+      if (selected === 'portfolio') return portfolioCard(summarize(data, 'TRY'));
+      const inst = holdings.find((i) => i.id === selected)!;
+      const history = data.history.get(inst.id) ?? [];
+      // TODO(veri): F/K, PD/DD, temettü verimi backend'deki finansallardan gelecek (Adım 2 hesaplama motoru).
+      return verificationCard({ symbol: inst.symbol, name: inst.name, assetClass: inst.assetClass, asOf: new Date().toISOString(),
+        history, leverage: inst.leverage ?? null, sources: [data.quotes.find((q) => q.instrumentId === inst.id)?.source ?? 'Hayvar'] });
+    } catch (e) {
+      log.warn('kart üretilemedi', { message: String(e) });
+      return null;
+    }
+  }, [selected, data]);
+
+  const share = async () => {
+    setError(null);
+    try {
+      if (!shotRef.current) return;
+      const uri = await captureRef(shotRef.current, { format: 'png', quality: 1, result: 'tmpfile' });
+      if (!(await Sharing.isAvailableAsync())) { setError('Bu cihazda paylaşım kullanılamıyor.'); return; }
+      await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: 'Kartı paylaş' });
+    } catch (e) {
+      log.warn('paylaşım başarısız', { message: String(e) });
+      setError('Kart paylaşılamadı.');
+    }
+  };
+
+  const link = card ? buildShareLink('https://hayvar.app',
+    selected === 'portfolio' ? { screen: 'home' } : { screen: 'verify', symbol: holdings.find((i) => i.id === selected)?.symbol ?? '' },
+    { source: 'instagram', medium: 'card' }) : '';
+
+  return (
+    <ScrollView contentContainerStyle={st.wrap}>
+      <View style={st.chips}>
+        <Chip label="Portföyüm" active={selected === 'portfolio'} onPress={() => setSelected('portfolio')} />
+        {holdings.map((i) => <Chip key={i.id} label={i.symbol} active={selected === i.id} onPress={() => setSelected(i.id)} />)}
+      </View>
+
+      {!card ? <Notice text="Kart oluşturulamadı: tutar içeren veya uyum denetiminden geçmeyen bir alan var." /> : (
+        <>
+          <View ref={shotRef} collapsable={false} style={st.shot}>
+            <Text style={st.brand}>hayvar</Text>
+            <Text style={st.title}>{card.title}</Text>
+            {card.subtitle ? <Text style={st.subtitle}>{card.subtitle}</Text> : null}
+            <View style={st.grid}>
+              {card.metrics.map((m) => (
+                <View key={m.label} style={st.metric}>
+                  <Text style={st.mLabel}>{m.label}</Text>
+                  <Text style={st.mValue}>{m.value}</Text>
+                  {m.hint ? <Text style={st.mHint}>{m.hint}</Text> : null}
+                </View>
+              ))}
+            </View>
+            {card.allocation ? (
+              <View style={{ marginTop: space.s }}>
+                <AllocationBar slices={card.allocation} />
+                <Legend items={card.allocation.map((a) => ({ label: a.label, value: a.weightText }))} />
+              </View>
+            ) : null}
+            <Text style={st.foot}>{stampFooter(card.asOf)}</Text>
+            {audit ? (
+              <Text style={st.audit}>
+                Denetim kodu {card.fingerprint} · Varsayımlar: {card.assumptions.join(' ')} · Kaynak: {card.dataSources.join(', ')} · Üretim {formatTRDateTime(new Date().toISOString())}
+              </Text>
+            ) : null}
+          </View>
+
+          <View style={st.actions}>
+            <Pressable style={st.primary} onPress={share} accessibilityRole="button"><Text style={st.primaryText}>Görsel olarak paylaş</Text></Pressable>
+            <Chip label={audit ? 'Denetim modu açık' : 'Denetim modu'} active={audit} onPress={() => setAudit(!audit)} />
+          </View>
+          {error ? <Notice text={error} /> : null}
+          <Card>
+            <Text style={st.small}>Paylaşım bağlantısı (kampanya etiketli): {link}</Text>
+            <Text style={st.small}>Kartlarda bakiye ve tutar yer almaz; yalnızca oran, çarpan, düşüş ve dağılım gösterilir.</Text>
+          </Card>
+        </>
+      )}
+      <Disclaimer />
+    </ScrollView>
+  );
+}
+
+const st = StyleSheet.create({
+  wrap: { padding: space.l, paddingBottom: 96 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: space.s },
+  shot: { aspectRatio: 4 / 5, backgroundColor: colors.ink, borderRadius: radius.l, padding: space.xl, justifyContent: 'flex-start' },
+  brand: { color: '#8FB8DE', fontWeight: '800', letterSpacing: 1, fontSize: font.s },
+  title: { color: '#fff', fontSize: font.xl, fontWeight: '800', marginTop: space.s },
+  subtitle: { color: '#C9D6E3', fontSize: font.s, marginTop: 2 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', marginTop: space.l },
+  metric: { width: '50%', marginBottom: space.m, paddingRight: space.s },
+  mLabel: { color: '#9FB3C8', fontSize: 11 },
+  mValue: { color: '#fff', fontSize: font.l, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  mHint: { color: '#9FB3C8', fontSize: 10 },
+  foot: { color: '#9FB3C8', fontSize: 10, marginTop: 'auto' },
+  audit: { color: '#F5C26B', fontSize: 9, marginTop: 4 },
+  actions: { flexDirection: 'row', alignItems: 'center', marginTop: space.m, marginBottom: space.m },
+  primary: { backgroundColor: colors.accent, paddingHorizontal: space.l, paddingVertical: space.m, borderRadius: radius.m, marginRight: space.m },
+  primaryText: { color: '#fff', fontWeight: '700' },
+  small: { fontSize: 11, color: colors.muted, marginBottom: 4 },
+});

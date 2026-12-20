@@ -15,6 +15,13 @@ TICKER_MAP = "https://www.sec.gov/files/company_tickers.json"
 HEADERS = {"User-Agent": SEC_USER_AGENT}
 SEED_FILE = Path(__file__).with_name("cik_seed.json")
 
+# Yeniden yapılanmada yeni CIK alan şirketler: yeni CIK -> eski CIK'ler (geçmiş veri eskide kalır).
+# SEC bu ilişkiyi makine okunur vermiyor; yeni vakalar elle eklenir.
+CIK_PREDECESSORS: dict[str, list[str]] = {
+    "0002115436": ["0000034088"],  # ExxonMobil Holdings Corp <- Exxon Mobil Corp
+    "0001744489": ["0001001039"],  # The Walt Disney Co (2019) <- TWDC Enterprises 18
+}
+
 ANNUAL_FORMS = {"10-K", "10-K/A", "10-KT", "20-F", "20-F/A", "40-F", "40-F/A"}
 
 # Bizim kalem adımız -> (tür, XBRL etiketleri öncelik sırasıyla)
@@ -123,6 +130,20 @@ def annual_facts(facts: dict) -> list[dict]:
             "currency": currency, "tag": r["tag"], "filed": date.fromisoformat(r["filed"]),
         })
     return sorted(result, key=lambda r: (r["metric"], r["period_end"]))
+
+
+def merged_annual_facts(cik: str) -> tuple[list[dict], dict]:
+    """Şirketin ve önceki CIK'lerinin yıllık verisini birleştirir. Aynı dönemde yeni CIK önceliklidir.
+    (yıllık kalemler, en güncel CIK'in ham verisi) döndürür."""
+    facts = company_facts(cik)
+    rows = annual_facts(facts)
+    seen = {(r["metric"], r["period_end"]) for r in rows}
+    for old in CIK_PREDECESSORS.get(cik, []):
+        for r in annual_facts(company_facts(old)):
+            if (r["metric"], r["period_end"]) not in seen:
+                rows.append({**r, "tag": f"{r['tag']} (önceki CIK {old.lstrip('0')})"})
+                seen.add((r["metric"], r["period_end"]))
+    return sorted(rows, key=lambda r: (r["metric"], r["period_end"])), facts
 
 
 def latest_shares_outstanding(facts: dict) -> float | None:

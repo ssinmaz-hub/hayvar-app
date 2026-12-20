@@ -8,6 +8,7 @@
   python -m app.cli report                       # yüklenen verinin özeti
   python -m app.cli valuation THYAO,AAPL         # çarpanlar ve nasıl hesaplandıkları
   python -m app.cli analysis THYAO,AAPL          # adil değer modelleri ve sağlık skoru
+  python -m app.cli directory                    # uygulamadaki sembol/ad dizinini yeniler
 """
 import argparse
 
@@ -105,6 +106,7 @@ def main() -> None:
     sub.add_parser("report")
     vp = sub.add_parser("valuation")
     vp.add_argument("symbols")
+    sub.add_parser("directory")
     ap = sub.add_parser("analysis")
     ap.add_argument("symbols")
     a = p.parse_args()
@@ -125,6 +127,9 @@ def main() -> None:
             report(s)
         elif a.cmd == "valuation":
             valuation(s, _split(a.symbols))
+        elif a.cmd == "directory":
+            from .directory import write
+            print(f"{write()} sembol yazıldı.")
         elif a.cmd == "analysis":
             analysis(s, _split(a.symbols))
 

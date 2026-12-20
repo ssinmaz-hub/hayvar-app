@@ -125,6 +125,15 @@ uygulanmaz. En az 5 kontrol ve 2 kategori yoksa skor verilmez. Güçlü/zayıf y
 Test ortamında uygulamanın planı `EXPO_PUBLIC_USER_ID` ile seçilir (backend kullanıcısının
 kimliği; `X-User-Id` başlığı olarak gönderilir). Tanımsızsa Ücretsiz plan uygulanır.
 
+## Sembol dizini (işlem formunda otomatik tamamlama)
+
+İşlem eklerken kod yazınca ad, ad yazınca kod önerilir; seçilen öneri diğer alanı, varlık
+sınıfını ve para birimini doldurur. Arama Türkçe karakterlere duyarsızdır ("turk hava" → THYAO).
+Dizin uygulamaya gömülüdür (ağ gerekmez): ABD hisse ve ETF'leri (Nasdaq Trader) ile BIST
+başlangıç listesi (`packages/core/fixtures/instruments.json`, ~11.800 kayıt). Yenilemek için:
+`python -m app.cli directory`. TEFAS fonları ve BIST'in tamamı henüz dizinde yok (kaynak
+bağlanınca eklenecek); listede olmayan kod elle girilebilir.
+
 ## Analist görüşleri
 
 `GET /api/securities/{sembol}/analysts` — plan özelliği `analyst_consensus` (varsayılan: Pro ve Pro+).

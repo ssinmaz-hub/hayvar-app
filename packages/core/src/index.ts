@@ -15,3 +15,4 @@ export * from './text';
 export * from './valuation';
 export * from './analysis';
 export * from './analysts';
+export * from './directory';

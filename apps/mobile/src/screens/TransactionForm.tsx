@@ -6,15 +6,16 @@
  *    (ör. eldekinden fazla satış).
  */
 import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
-  addTransaction, ASSET_CLASS_LABEL, draftToTransaction, ensureInstrument, formatMoney, guessInstrument, instrumentId,
+  addTransaction, ASSET_CLASS_LABEL, draftToTransaction, ensureInstrument, entryInstrument, entryLabel, formatMoney, guessInstrument, instrumentId,
   LedgerError, TRADE_TYPES, TYPE_LABEL, updateTransaction, validateDraft,
-  type AssetClass, type Currency, type FieldError, type Instrument, type Portfolio, type Transaction, type TransactionDraft, type TransactionType,
+  type AssetClass, type Currency, type DirectoryEntry, type FieldError, type Instrument, type Portfolio, type Transaction, type TransactionDraft, type TransactionType,
 } from '@hayvar/core';
 import { Button, Card, Chip, Field, Notice, SectionTitle } from '../components/ui';
 import { colors, font, space } from '../theme';
 import { providers } from '../services/data';
+import { directory } from '../services/directory';
 import { isoToInput, numToInput, parseInputDate, parseInputNumber, todayISO } from '../services/input';
 import { log } from '../services/logger';
 
@@ -50,10 +51,35 @@ export function TransactionForm({ base, editing, onSave, onCancel }: {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  // Yeni varlıkta sembolden sınıf tahmini (kullanıcı seçmediyse)
+  // Sembol dizini: kod yazınca ad, ad yazınca kod önerilir; seçilen diğerini doldurur.
+  const [suggestFor, setSuggestFor] = useState<'symbol' | 'name' | null>(null);
+  const [nameAuto, setNameAuto] = useState(false);   // ad dizinden mi geldi (kod değişince güncellenir)
+  const exact = newSymbol ? directory.bySymbol(newSymbol) : [];
+  const listed = exact.length === 1 ? exact[0]! : null;
+  const query = suggestFor === 'symbol' ? newSymbol : suggestFor === 'name' ? newName : '';
+  const suggestions = query.trim().length >= (suggestFor === 'name' ? 2 : 1)
+    ? directory.search(query, 6, suggestFor === 'name' ? 'name' : 'symbol').filter((e) => !(listed && e === listed && newName === e.name)) : [];
+
+  const onSymbol = (v: string) => {
+    const sym = v.toUpperCase();
+    setNewSymbol(sym);
+    setSuggestFor('symbol');
+    const hit = directory.bySymbol(sym);
+    if (hit.length === 1 && (!newName || nameAuto)) { setNewName(hit[0]!.name); setNameAuto(true); }
+    else if (hit.length !== 1 && nameAuto) { setNewName(''); setNameAuto(false); }
+  };
+  const onName = (v: string) => { setNewName(v); setNameAuto(false); setSuggestFor('name'); };
+  const pick = (e: DirectoryEntry) => {
+    const x = entryInstrument(e);
+    setNewSymbol(x.symbol); setNewName(x.name); setNameAuto(true);
+    setNewClass(x.assetClass); setNewCcy(x.currency); setClassTouched(false); setSuggestFor(null);
+  };
+
+  // Yeni varlıkta sınıf: dizinde varsa oradan, yoksa koddan tahmin (kullanıcı seçmediyse)
   useEffect(() => {
     if (!newMode || classTouched || !newSymbol) return;
-    const g = guessInstrument(newSymbol);
+    const hit = directory.bySymbol(newSymbol);
+    const g = hit.length === 1 ? entryInstrument(hit[0]!) : guessInstrument(newSymbol);
     setNewClass(g.assetClass);
     setNewCcy(g.currency);
   }, [newSymbol, newMode, classTouched]);
@@ -138,10 +164,13 @@ export function TransactionForm({ base, editing, onSave, onCancel }: {
         </SectionTitle>
         {newMode ? (
           <>
-            <Field label="Sembol / kod" value={newSymbol} onChangeText={(v) => setNewSymbol(v.toUpperCase())} placeholder="THYAO, TTE, QQQ, GRAM"
+            <Field label="Sembol / kod" value={newSymbol} onChangeText={onSymbol} placeholder="THYAO, UPRO, QQQ, GRAM"
               autoCapitalize="characters" error={err('instrument')} />
-            <Field label="Ad (isteğe bağlı)" value={newName} onChangeText={setNewName} autoCapitalize="words" />
-            <Text style={st.label}>Varlık sınıfı{!classTouched && newSymbol ? ' (tahmin; kontrol edin)' : ''}</Text>
+            {suggestFor === 'symbol' ? <Suggestions items={suggestions} onPick={pick} /> : null}
+            <Field label="Ad" value={newName} onChangeText={onName} autoCapitalize="words" placeholder="Şirket veya fon adıyla arayın"
+              hint={listed && newName === listed.name ? `Listeden: ${entryLabel(listed)}` : undefined} />
+            {suggestFor === 'name' ? <Suggestions items={suggestions} onPick={pick} /> : null}
+            <Text style={st.label}>Varlık sınıfı{!classTouched && newSymbol ? (listed ? ' (listeden)' : ' (tahmin; kontrol edin)') : ''}</Text>
             <View style={st.chips}>
               {CLASSES.map((c) => (
                 <Chip key={c} label={ASSET_CLASS_LABEL[c]} active={newClass === c}
@@ -202,7 +231,28 @@ export function TransactionForm({ base, editing, onSave, onCancel }: {
   );
 }
 
+function Suggestions({ items, onPick }: { items: DirectoryEntry[]; onPick: (e: DirectoryEntry) => void }) {
+  if (!items.length) return null;
+  return (
+    <View style={st.sugg} accessibilityRole="list">
+      {items.map((e) => (
+        <Pressable key={`${e.market}:${e.symbol}`} onPress={() => onPick(e)} accessibilityRole="button"
+          accessibilityLabel={`${e.symbol}, ${e.name}, ${entryLabel(e)}`} style={({ pressed }) => [st.suggRow, pressed && { backgroundColor: colors.chip }]}>
+          <Text style={st.suggSym}>{e.symbol}</Text>
+          <Text style={st.suggName} numberOfLines={1}>{e.name}</Text>
+          <Text style={st.suggTag}>{entryLabel(e)}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
 const st = StyleSheet.create({
+  sugg: { borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, borderRadius: 8, marginTop: -6, marginBottom: space.m, overflow: 'hidden' },
+  suggRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.s, minHeight: 44, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
+  suggSym: { width: 64, fontWeight: '800', color: colors.ink, fontSize: font.s },
+  suggName: { flex: 1, color: colors.ink, fontSize: font.s },
+  suggTag: { color: colors.muted, fontSize: 11, marginLeft: space.s },
   wrap: { padding: space.l, paddingBottom: 120 },
   h1: { fontSize: font.xl, fontWeight: '800', color: colors.ink, marginBottom: space.m },
   chips: { flexDirection: 'row', flexWrap: 'wrap' },

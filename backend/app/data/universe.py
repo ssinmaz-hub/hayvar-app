@@ -51,6 +51,19 @@ def us_common_stocks() -> list[dict]:
             and re.fullmatch(r"[A-Z]{1,5}(\.[A-Z])?", r["symbol"])]
 
 
+def us_etfs() -> list[dict]:
+    """[{symbol, name, exchange}] — borsada işlem gören fonlar (ETF/ETN), test kâğıtları hariç."""
+    out = []
+    for row in _parse_pipe(get(NASDAQ_LISTED).text):
+        if row.get("ETF") == "Y" and row.get("Test Issue") != "Y":
+            out.append({"symbol": row["Symbol"], "name": row["Security Name"], "exchange": "Nasdaq"})
+    for row in _parse_pipe(get(OTHER_LISTED).text):
+        if row.get("ETF") == "Y" and row.get("Test Issue") != "Y":
+            out.append({"symbol": row["ACT Symbol"], "name": row["Security Name"],
+                        "exchange": EXCHANGE_NAMES.get(row.get("Exchange", ""), row.get("Exchange"))})
+    return [r for r in out if r["symbol"] and re.fullmatch(r"[A-Z]{1,5}", r["symbol"])]
+
+
 def yahoo_symbol(symbol: str, market: str) -> str:
     if market == "BIST":
         return f"{symbol}.IS"

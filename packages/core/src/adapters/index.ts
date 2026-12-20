@@ -11,6 +11,7 @@
  *   BIST fiyat         : backend (Yahoo, gecikmeli)              ✅  — TODO: lisanslı canlı veri (Borsa İstanbul veri dağıtıcısı)
  *   ABD ETF/hisse fiyat: backend (Yahoo, gecikmeli)              ✅
  *   ABD finansallar    : backend (SEC EDGAR)                     ✅
+ *   Çarpanlar          : backend değerleme motoru (SEC + Yahoo)  ✅  — TODO: çeyreklik / son 12 ay finansallar
  *   USD/TRY, EUR/TRY   : backend (Yahoo)                         ✅  — TODO: TCMB EVDS (resmî gösterge kur)
  *   Gram altın         : TODO (XAU/USD × USD/TRY / 31,1035 ile türetilebilir; serbest piyasa fiyatı farklıdır)
  *   TEFAS fon fiyatları: TODO (TEFAS; ağ izni ve kullanım şartı kontrolü gerekli)
@@ -20,6 +21,7 @@
  *   Açık bankacılık    : TODO (BKM / ÖHVPS lisanslı sağlayıcı; kullanıcı izni zorunlu)
  */
 import type { CorporateEvent, CpiSeries, FxSnapshot, ISODate, NewsItem, PricePoint, Quote } from '../types';
+import type { Valuation } from '../valuation';
 
 export interface MarketDataProvider {
   readonly name: string;
@@ -53,8 +55,15 @@ export interface MacroProvider {
   getRates(): Promise<Record<string, number>>; // "TCMB_POLICY" -> 0,38
 }
 
+export interface FundamentalsProvider {
+  readonly name: string;
+  /** Hisse çarpanları; veri yoksa (ETF, fon, altın) null. Plan kapalıysa FeatureLockedError. */
+  getValuation(instrumentId: string): Promise<Valuation | null>;
+}
+
 export interface Providers {
   market: MarketDataProvider;
+  fundamentals: FundamentalsProvider;
   fx: FxProvider;
   funds: FundProvider;
   disclosures: DisclosureProvider;
@@ -64,6 +73,13 @@ export interface Providers {
 export class NotConnectedError extends Error {
   constructor(provider: string, what: string) {
     super(`${provider}: ${what} henüz bağlanmadı (TODO)`);
+  }
+}
+
+/** Özellik kullanıcının planında kapalı (backend 403). Arayüz "planınızda yok" gösterir. */
+export class FeatureLockedError extends Error {
+  constructor(public feature: string) {
+    super(`Bu özellik planınızda yok: ${feature}`);
   }
 }
 

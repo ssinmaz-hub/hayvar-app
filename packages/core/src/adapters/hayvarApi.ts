@@ -4,7 +4,8 @@
  * Backend'de olmayan kaynaklar (TEFAS, KAP, TÜFE, faiz) NotConnectedError fırlatır.
  */
 import type { Currency, FxSnapshot, PricePoint, Quote } from '../types';
-import { NotConnectedError, type DisclosureProvider, type FundProvider, type FxProvider, type MacroProvider, type MarketDataProvider, type Providers } from './index';
+import { parseValuation } from '../valuation';
+import { FeatureLockedError, NotConnectedError, type DisclosureProvider, type FundamentalsProvider, type FundProvider, type FxProvider, type MacroProvider, type MarketDataProvider, type Providers } from './index';
 
 export interface HayvarApiOptions {
   baseUrl: string;                       // "https://api.hayvar.app" veya "http://10.0.2.2:8000"
@@ -61,6 +62,20 @@ export function createHayvarApiProviders(o: HayvarApiOptions): Providers {
     },
   };
 
+  const fundamentals: FundamentalsProvider = {
+    name: 'hayvar-api',
+    async getValuation(id) {
+      const [prefix] = id.split(':');
+      if (prefix !== 'BIST' && prefix !== 'US') return null;   // fon, altın, nakit: çarpan yok
+      const r = await f(`${o.baseUrl}/api/securities/${encodeURIComponent(toSymbol(id))}/valuation`,
+        { headers: { Accept: 'application/json', ...(o.headers?.() ?? {}) } });
+      if (r.status === 404) return null;
+      if (r.status === 403) throw new FeatureLockedError('multiples');
+      if (!r.ok) throw new Error(`Hayvar API ${r.status} /valuation`);
+      return parseValuation((await r.json()) as Record<string, unknown>, 'SEC EDGAR · Yahoo Finance (Hayvar API)');
+    },
+  };
+
   const notYet = (p: string, w: string) => async () => { throw new NotConnectedError(p, w); };
   // TODO(tefas): TEFAS fon fiyatı ve bilgisi backend'e eklenecek.
   const funds: FundProvider = { name: 'hayvar-api', getFundQuotes: notYet('TEFAS', 'fon fiyatları'), getFundInfo: notYet('TEFAS', 'fon bilgisi') };
@@ -69,7 +84,7 @@ export function createHayvarApiProviders(o: HayvarApiOptions): Providers {
   // TODO(evds): TÜFE ve politika faizi TCMB EVDS'den (API anahtarı gerekir).
   const macro: MacroProvider = { name: 'hayvar-api', getCpi: notYet('TCMB EVDS', 'TÜFE'), getRates: notYet('TCMB EVDS', 'faiz') };
 
-  return { market, fx, funds, disclosures, macro };
+  return { market, fundamentals, fx, funds, disclosures, macro };
 }
 
 function dateMinusDays(d: string, n: number): string {
@@ -93,7 +108,7 @@ export function withFallback(primary: Providers, fallback: Providers): Providers
       },
     });
   return {
-    market: wrap(primary.market, fallback.market), fx: wrap(primary.fx, fallback.fx),
+    market: wrap(primary.market, fallback.market), fundamentals: wrap(primary.fundamentals, fallback.fundamentals), fx: wrap(primary.fx, fallback.fx),
     funds: wrap(primary.funds, fallback.funds), disclosures: wrap(primary.disclosures, fallback.disclosures),
     macro: wrap(primary.macro, fallback.macro),
   };

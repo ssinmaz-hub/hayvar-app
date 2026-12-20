@@ -7,13 +7,16 @@ from contextlib import asynccontextmanager
 from datetime import date
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from . import plans as P
-from .config import ADMIN_TOKEN
+from . import valuation as V
+from .config import ADMIN_TOKEN, CORS_ORIGINS
 from .db import SessionLocal, get_session, init_db
+from .ingest import fx_table
 from .models import FinancialFact, FxRate, Plan, PriceBar, Security, User
 
 
@@ -26,6 +29,9 @@ async def lifespan(_app):
 
 
 app = FastAPI(title="Hayvar API", version="0.1.0", lifespan=lifespan)
+# Yalnızca okuma uçları tarayıcıdan çağrılır; kimlik bilgisi (çerez) taşınmaz.
+app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_methods=["GET"],
+                   allow_headers=["Accept", "X-User-Id"])
 
 
 # ---------------------------------------------------------------- kullanıcı / yetki
@@ -135,6 +141,23 @@ def get_financials(symbol: str, currency: str = Query("original", pattern="^(ori
             "currency": x.reporting_currency if currency == "original" else currency,
             "years": visible, "hidden_years": len(years) - len(visible),
             "rows": table, "quality_flags": flags}
+
+
+@app.get("/api/securities/{symbol}/valuation")
+def get_valuation(symbol: str, s: Session = Depends(get_session), user=Depends(require_feature("multiples"))):
+    """Çarpanlar: her biri formül, girdi, kaynak ve durumla. Geçmiş çarpanlar plana bağlıdır."""
+    x = _get_security(s, symbol)
+    inp = V.load_inputs(s, x, fx_table(s))
+    if inp is None:
+        raise HTTPException(404, "Fiyat verisi yok")
+    show_history = P.has_feature(s, user, "multiples_history")
+    out = V.compute(inp, history_years=P.feature_limit(s, user, "history_years") if show_history else 0)
+    if not show_history:
+        out["history"], out["medians"] = [], {}
+        out["locked"] = ["multiples_history"]
+    out["name"], out["market"] = x.name, x.market
+    out["data_notes"] = [n for n in (x.data_notes or "").split("\n") if n]
+    return out
 
 
 # ---------------------------------------------------------------- kurlar

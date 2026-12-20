@@ -6,6 +6,7 @@
   python -m app.cli us-universe                  # tüm ABD hisse listesini ekle (veri çekmeden)
   python -m app.cli fx                           # kurları yenile
   python -m app.cli report                       # yüklenen verinin özeti
+  python -m app.cli valuation THYAO,AAPL         # çarpanlar ve nasıl hesaplandıkları
 """
 import argparse
 
@@ -13,7 +14,8 @@ from sqlalchemy import func, select
 
 from .data.universe import BIST_START
 from .db import SessionLocal, init_db
-from .ingest import load_fx, load_symbols, load_us_universe
+from .ingest import fx_table, load_fx, load_symbols, load_us_universe
+from .valuation import compute, load_inputs
 from .models import FinancialFact, PriceBar, Security
 from .plans import seed_plans
 
@@ -38,6 +40,27 @@ def report(s) -> None:
               f"{(notes or '').splitlines()[0][:70] if notes else ''}")
 
 
+def valuation(s, symbols: list[str]) -> None:
+    fx = fx_table(s)
+    for sym in symbols:
+        sec = s.scalars(select(Security).where(Security.symbol == sym)).one_or_none()
+        inp = load_inputs(s, sec, fx) if sec else None
+        if inp is None:
+            print(f"{sym}: veri yok")
+            continue
+        r = compute(inp)
+        print(f"\n{sym} · FY{r['fiscal_year']} · fiyat {r['price']:.2f} {r['price_currency']} ({r['price_day']})"
+              f" · raporlama {r['reporting_currency']}")
+        for m in r["metrics"]:
+            v = m["value"]
+            txt = "–" if v is None else (f"%{v * 100:.1f}" if m["unit"] == "%" else f"{v:.2f}x")
+            med = (r["medians"].get(m["key"]) or {}).get("value")
+            mtxt = "" if med is None else f"  (geçmiş medyan {f'%{med * 100:.1f}' if m['unit'] == '%' else f'{med:.1f}x'})"
+            print(f"  {m['label']:28} {txt:>9}  {m['status']:14}{mtxt}  {m['note'] or ''}")
+        for n in r["notes"]:
+            print(f"  ! {n}")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="app.cli")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -49,6 +72,8 @@ def main() -> None:
     sub.add_parser("us-universe")
     sub.add_parser("fx")
     sub.add_parser("report")
+    vp = sub.add_parser("valuation")
+    vp.add_argument("symbols")
     a = p.parse_args()
 
     init_db()
@@ -65,6 +90,8 @@ def main() -> None:
             load_fx(s)
         elif a.cmd == "report":
             report(s)
+        elif a.cmd == "valuation":
+            valuation(s, _split(a.symbols))
 
 
 if __name__ == "__main__":

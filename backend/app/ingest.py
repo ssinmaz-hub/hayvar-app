@@ -9,7 +9,7 @@ from .data import sec, yahoo
 from .data.currency import FxTable, detect_reporting_currency
 from .data.http import FetchError
 from .data.universe import us_common_stocks, yahoo_symbol
-from .models import FinancialFact, FxRate, PriceBar, Security
+from .models import CorporateAction, FinancialFact, FxRate, PriceBar, Security
 
 FX_PAIRS = {"USD": "TRY=X", "EUR": "EURTRY=X"}
 
@@ -73,6 +73,12 @@ def load_prices(s: Session, security: Security) -> int:
         return 0
     s.execute(delete(PriceBar).where(PriceBar.security_id == security.id))
     s.execute(insert(PriceBar), [{**b, "security_id": security.id} for b in bars])
+    s.execute(delete(CorporateAction).where(CorporateAction.security_id == security.id))
+    actions = {(a["kind"], a["day"]): a for a in
+               [{"kind": "split", "day": x["day"], "value": x["ratio"]} for x in data.get("splits", [])]
+               + [{"kind": "dividend", "day": x["day"], "value": x["amount"]} for x in data.get("dividends", [])]}
+    if actions:
+        s.execute(insert(CorporateAction), [{**a, "security_id": security.id} for a in actions.values()])
     security.name = security.name or data.get("name")
     security.exchange = security.exchange or data.get("exchange")
     if data.get("currency"):
@@ -126,6 +132,15 @@ def _add_derived(rows: list[dict]) -> list[dict]:
         if ("total_debt", d) not in idx and any(p is not None for p in parts):
             extra.append({**common, "metric": "total_debt", "value": sum(p or 0 for p in parts),
                           "currency": ccy, "tag": "long_term_debt + current_debt + short_term_borrowings"})
+        op, da = val("operating_income", d), val("depreciation_amortization", d)
+        pt, ie = val("pretax_income", d), val("interest_expense", d)
+        if ("ebitda", d) not in idx and da is not None:
+            if op is not None:
+                extra.append({**common, "metric": "ebitda", "value": op + abs(da), "currency": ccy,
+                              "tag": "operating_income + depreciation_amortization"})
+            elif pt is not None and ie is not None:  # esas faaliyet kârını raporlamayanlar (XOM, JNJ)
+                extra.append({**common, "metric": "ebitda", "value": pt + abs(ie) + abs(da), "currency": ccy,
+                              "tag": "pretax_income + interest_expense + depreciation_amortization"})
         assets, equity = val("total_assets", d), val("equity", d)
         if ("total_liabilities", d) not in idx and assets is not None and equity is not None:
             extra.append({**common, "metric": "total_liabilities", "value": assets - equity,

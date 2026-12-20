@@ -1,49 +1,1500 @@
 {
-  "_note": "ÖRNEK VERİ. Gösterim amaçlıdır.",
+  "_note": "ÖRNEK VERİ. Gösterim amaçlıdır. valuations: backend değerleme motorunun 2026-12-18 tarihli gerçek çıktısıdır (fiyat ve finansallar değişir).",
   "quotes": [
-    { "instrumentId": "BIST:THYAO", "price": 337.75, "prevClose": 331.0, "currency": "TRY", "asOf": "2026-12-18T15:10:00Z", "delayedMinutes": 15, "source": "örnek" },
-    { "instrumentId": "BIST:ASELS", "price": 354.25, "prevClose": 360.5, "currency": "TRY", "asOf": "2026-12-18T15:10:00Z", "delayedMinutes": 15, "source": "örnek" },
-    { "instrumentId": "BIST:BIMAS", "price": 390.5, "prevClose": 392.0, "currency": "TRY", "asOf": "2026-12-18T15:10:00Z", "delayedMinutes": 15, "source": "örnek" },
-    { "instrumentId": "TEFAS:ORN", "price": 3.42, "prevClose": 3.40, "currency": "TRY", "asOf": "2026-12-18T15:00:00Z", "source": "örnek" },
-    { "instrumentId": "TEFAS:ORP", "price": 1.36, "prevClose": 1.359, "currency": "TRY", "asOf": "2026-12-18T15:00:00Z", "source": "örnek" },
-    { "instrumentId": "US:QQQ", "price": 610.0, "prevClose": 604.2, "currency": "USD", "asOf": "2026-12-18T21:00:00Z", "delayedMinutes": 15, "source": "örnek" },
-    { "instrumentId": "US:TQQQ", "price": 112.0, "prevClose": 108.9, "currency": "USD", "asOf": "2026-12-18T21:00:00Z", "delayedMinutes": 15, "source": "örnek" },
-    { "instrumentId": "XAU:GRAM", "price": 6150, "prevClose": 6120, "currency": "TRY", "asOf": "2026-12-18T20:00:00Z", "source": "örnek" },
-    { "instrumentId": "SUKUK:ORK", "price": 104.2, "prevClose": 104.1, "currency": "TRY", "asOf": "2026-12-18T15:00:00Z", "source": "örnek" }
+    {
+      "instrumentId": "BIST:THYAO",
+      "price": 337.75,
+      "prevClose": 331.0,
+      "currency": "TRY",
+      "asOf": "2026-12-18T15:10:00Z",
+      "delayedMinutes": 15,
+      "source": "örnek"
+    },
+    {
+      "instrumentId": "BIST:ASELS",
+      "price": 354.25,
+      "prevClose": 360.5,
+      "currency": "TRY",
+      "asOf": "2026-12-18T15:10:00Z",
+      "delayedMinutes": 15,
+      "source": "örnek"
+    },
+    {
+      "instrumentId": "BIST:BIMAS",
+      "price": 390.5,
+      "prevClose": 392.0,
+      "currency": "TRY",
+      "asOf": "2026-12-18T15:10:00Z",
+      "delayedMinutes": 15,
+      "source": "örnek"
+    },
+    {
+      "instrumentId": "TEFAS:ORN",
+      "price": 3.42,
+      "prevClose": 3.4,
+      "currency": "TRY",
+      "asOf": "2026-12-18T15:00:00Z",
+      "source": "örnek"
+    },
+    {
+      "instrumentId": "TEFAS:ORP",
+      "price": 1.36,
+      "prevClose": 1.359,
+      "currency": "TRY",
+      "asOf": "2026-12-18T15:00:00Z",
+      "source": "örnek"
+    },
+    {
+      "instrumentId": "US:QQQ",
+      "price": 610.0,
+      "prevClose": 604.2,
+      "currency": "USD",
+      "asOf": "2026-12-18T21:00:00Z",
+      "delayedMinutes": 15,
+      "source": "örnek"
+    },
+    {
+      "instrumentId": "US:TQQQ",
+      "price": 112.0,
+      "prevClose": 108.9,
+      "currency": "USD",
+      "asOf": "2026-12-18T21:00:00Z",
+      "delayedMinutes": 15,
+      "source": "örnek"
+    },
+    {
+      "instrumentId": "XAU:GRAM",
+      "price": 6150,
+      "prevClose": 6120,
+      "currency": "TRY",
+      "asOf": "2026-12-18T20:00:00Z",
+      "source": "örnek"
+    },
+    {
+      "instrumentId": "SUKUK:ORK",
+      "price": 104.2,
+      "prevClose": 104.1,
+      "currency": "TRY",
+      "asOf": "2026-12-18T15:00:00Z",
+      "source": "örnek"
+    }
   ],
-  "fx": { "asOf": "2026-12-19T09:00:00Z", "toTRY": { "TRY": 1, "USD": 51.365, "EUR": 55.19 }, "source": "örnek" },
-  "fxHistory": { "USD": { "2024-01-02": 29.9, "2025-01-02": 35.3, "2026-01-02": 43.0, "2026-12-18": 51.365 } },
-  "cpi": {
-    "2024-01": 1984.0, "2024-03": 2139.5, "2024-05": 2302.0, "2024-06": 2338.0, "2024-09": 2526.0, "2024-11": 2657.0,
-    "2025-01": 2819.0, "2025-02": 2881.0, "2025-04": 3030.0, "2025-06": 3132.0, "2025-08": 3271.0, "2025-09": 3346.0,
-    "2025-10": 3395.0, "2025-12": 3480.0, "2026-03": 3640.0, "2026-06": 3790.0, "2026-09": 3930.0, "2026-11": 4040.0
+  "fx": {
+    "asOf": "2026-12-19T09:00:00Z",
+    "toTRY": {
+      "TRY": 1,
+      "USD": 51.365,
+      "EUR": 55.19
+    },
+    "source": "örnek"
   },
-  "rates": { "TCMB_POLICY": 0.38, "DEPOSIT_32D_AVG": 0.36 },
+  "fxHistory": {
+    "USD": {
+      "2024-01-02": 29.9,
+      "2025-01-02": 35.3,
+      "2026-01-02": 43.0,
+      "2026-12-18": 51.365
+    }
+  },
+  "cpi": {
+    "2024-01": 1984.0,
+    "2024-03": 2139.5,
+    "2024-05": 2302.0,
+    "2024-06": 2338.0,
+    "2024-09": 2526.0,
+    "2024-11": 2657.0,
+    "2025-01": 2819.0,
+    "2025-02": 2881.0,
+    "2025-04": 3030.0,
+    "2025-06": 3132.0,
+    "2025-08": 3271.0,
+    "2025-09": 3346.0,
+    "2025-10": 3395.0,
+    "2025-12": 3480.0,
+    "2026-03": 3640.0,
+    "2026-06": 3790.0,
+    "2026-09": 3930.0,
+    "2026-11": 4040.0
+  },
+  "rates": {
+    "TCMB_POLICY": 0.38,
+    "DEPOSIT_32D_AVG": 0.36
+  },
   "history": {
     "BIST:THYAO": [
-      { "date": "2026-01-02", "value": 300 }, { "date": "2026-02-02", "value": 330 }, { "date": "2026-03-02", "value": 355 },
-      { "date": "2026-04-01", "value": 310 }, { "date": "2026-05-04", "value": 284 }, { "date": "2026-06-01", "value": 298 },
-      { "date": "2026-07-01", "value": 320 }, { "date": "2026-08-03", "value": 341 }, { "date": "2026-09-01", "value": 360 },
-      { "date": "2026-10-01", "value": 352 }, { "date": "2026-11-02", "value": 344 }, { "date": "2026-12-18", "value": 337.75 }
+      {
+        "date": "2026-01-02",
+        "value": 300
+      },
+      {
+        "date": "2026-02-02",
+        "value": 330
+      },
+      {
+        "date": "2026-03-02",
+        "value": 355
+      },
+      {
+        "date": "2026-04-01",
+        "value": 310
+      },
+      {
+        "date": "2026-05-04",
+        "value": 284
+      },
+      {
+        "date": "2026-06-01",
+        "value": 298
+      },
+      {
+        "date": "2026-07-01",
+        "value": 320
+      },
+      {
+        "date": "2026-08-03",
+        "value": 341
+      },
+      {
+        "date": "2026-09-01",
+        "value": 360
+      },
+      {
+        "date": "2026-10-01",
+        "value": 352
+      },
+      {
+        "date": "2026-11-02",
+        "value": 344
+      },
+      {
+        "date": "2026-12-18",
+        "value": 337.75
+      }
     ],
     "US:TQQQ": [
-      { "date": "2026-01-02", "value": 95 }, { "date": "2026-03-02", "value": 120 }, { "date": "2026-04-15", "value": 71 },
-      { "date": "2026-06-01", "value": 88 }, { "date": "2026-09-01", "value": 118 }, { "date": "2026-11-02", "value": 126 },
-      { "date": "2026-12-18", "value": 112 }
+      {
+        "date": "2026-01-02",
+        "value": 95
+      },
+      {
+        "date": "2026-03-02",
+        "value": 120
+      },
+      {
+        "date": "2026-04-15",
+        "value": 71
+      },
+      {
+        "date": "2026-06-01",
+        "value": 88
+      },
+      {
+        "date": "2026-09-01",
+        "value": 118
+      },
+      {
+        "date": "2026-11-02",
+        "value": 126
+      },
+      {
+        "date": "2026-12-18",
+        "value": 112
+      }
     ]
   },
   "events": [
-    { "instrumentId": "BIST:THYAO", "type": "earnings", "date": "2027-02-26", "source": { "title": "Finansal rapor takvimi", "url": "https://www.kap.org.tr/", "publisher": "KAP", "publishedAt": "2026-12-01T09:00:00Z" } },
-    { "instrumentId": "BIST:ASELS", "type": "dividend_ex", "date": "2026-12-24", "amountPerShare": 1.25, "currency": "TRY", "source": { "title": "Kâr payı dağıtım bildirimi (örnek)", "url": "https://www.kap.org.tr/", "publisher": "KAP", "publishedAt": "2026-12-10T16:30:00Z" } },
-    { "instrumentId": "SUKUK:ORK", "type": "coupon_pay", "date": "2027-03-10", "amountPerShare": 18, "currency": "TRY", "source": { "title": "İhraç belgesi (örnek)", "url": "https://www.kap.org.tr/", "publisher": "KAP", "publishedAt": "2025-09-01T09:00:00Z" } }
+    {
+      "instrumentId": "BIST:THYAO",
+      "type": "earnings",
+      "date": "2027-02-26",
+      "source": {
+        "title": "Finansal rapor takvimi",
+        "url": "https://www.kap.org.tr/",
+        "publisher": "KAP",
+        "publishedAt": "2026-12-01T09:00:00Z"
+      }
+    },
+    {
+      "instrumentId": "BIST:ASELS",
+      "type": "dividend_ex",
+      "date": "2026-12-24",
+      "amountPerShare": 1.25,
+      "currency": "TRY",
+      "source": {
+        "title": "Kâr payı dağıtım bildirimi (örnek)",
+        "url": "https://www.kap.org.tr/",
+        "publisher": "KAP",
+        "publishedAt": "2026-12-10T16:30:00Z"
+      }
+    },
+    {
+      "instrumentId": "SUKUK:ORK",
+      "type": "coupon_pay",
+      "date": "2027-03-10",
+      "amountPerShare": 18,
+      "currency": "TRY",
+      "source": {
+        "title": "İhraç belgesi (örnek)",
+        "url": "https://www.kap.org.tr/",
+        "publisher": "KAP",
+        "publishedAt": "2025-09-01T09:00:00Z"
+      }
+    }
   ],
   "news": [
-    { "id": "n1", "instrumentIds": ["BIST:THYAO"], "category": "kap", "headline": "THY kasım ayı trafik sonuçlarını açıkladı (örnek)", "source": { "title": "Özel durum açıklaması", "url": "https://www.kap.org.tr/", "publisher": "KAP", "publishedAt": "2026-12-10T15:20:00Z" } },
-    { "id": "n2", "instrumentIds": [], "category": "macro", "headline": "TCMB faiz kararı açıklandı (örnek)", "source": { "title": "Basın duyurusu", "url": "https://www.tcmb.gov.tr/", "publisher": "TCMB", "publishedAt": "2026-12-11T11:00:00Z" } },
-    { "id": "n3", "instrumentIds": ["BIST:ASELS"], "category": "kap", "headline": "Aselsan yeni sözleşme imzaladı (örnek)", "source": { "title": "Yeni iş ilişkisi", "url": "https://www.kap.org.tr/", "publisher": "KAP", "publishedAt": "2026-12-17T17:45:00Z" } }
+    {
+      "id": "n1",
+      "instrumentIds": [
+        "BIST:THYAO"
+      ],
+      "category": "kap",
+      "headline": "THY kasım ayı trafik sonuçlarını açıkladı (örnek)",
+      "source": {
+        "title": "Özel durum açıklaması",
+        "url": "https://www.kap.org.tr/",
+        "publisher": "KAP",
+        "publishedAt": "2026-12-10T15:20:00Z"
+      }
+    },
+    {
+      "id": "n2",
+      "instrumentIds": [],
+      "category": "macro",
+      "headline": "TCMB faiz kararı açıklandı (örnek)",
+      "source": {
+        "title": "Basın duyurusu",
+        "url": "https://www.tcmb.gov.tr/",
+        "publisher": "TCMB",
+        "publishedAt": "2026-12-11T11:00:00Z"
+      }
+    },
+    {
+      "id": "n3",
+      "instrumentIds": [
+        "BIST:ASELS"
+      ],
+      "category": "kap",
+      "headline": "Aselsan yeni sözleşme imzaladı (örnek)",
+      "source": {
+        "title": "Yeni iş ilişkisi",
+        "url": "https://www.kap.org.tr/",
+        "publisher": "KAP",
+        "publishedAt": "2026-12-17T17:45:00Z"
+      }
+    }
   ],
   "funds": [
-    { "code": "ORN", "name": "Örnek Hisse Senedi Yoğun Fon", "kind": "hisse_yogun", "expenseRatio": 0.025 },
-    { "code": "ORP", "name": "Örnek Para Piyasası Fonu", "kind": "para_piyasasi", "expenseRatio": 0.012 }
-  ]
+    {
+      "code": "ORN",
+      "name": "Örnek Hisse Senedi Yoğun Fon",
+      "kind": "hisse_yogun",
+      "expenseRatio": 0.025
+    },
+    {
+      "code": "ORP",
+      "name": "Örnek Para Piyasası Fonu",
+      "kind": "para_piyasasi",
+      "expenseRatio": 0.012
+    }
+  ],
+  "valuations": {
+    "BIST:THYAO": {
+      "symbol": "THYAO",
+      "price": 337.75,
+      "price_day": "2026-12-18",
+      "price_currency": "TRY",
+      "reporting_currency": "USD",
+      "fiscal_year": 2025,
+      "basis": "Son yıllık rapor; temettü verimi son 12 ay",
+      "market_cap": 9022691146.909288,
+      "market_cap_currency": "USD",
+      "metrics": [
+        {
+          "key": "pe",
+          "label": "F/K",
+          "unit": "x",
+          "value": 3.100581150140649,
+          "status": "ok",
+          "formula": "F/K = piyasa değeri / net kâr",
+          "inputs": [
+            {
+              "label": "Fiyat",
+              "value": 337.75,
+              "unit": "TRY",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance (gecikmeli)"
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 1373278203.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            },
+            {
+              "label": "TRY→USD kur",
+              "value": 0.01945280381314848,
+              "unit": "kur",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance"
+            },
+            {
+              "label": "Net kâr",
+              "value": 2910000000.0,
+              "unit": "USD",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:NetIncomeCommonStockholders"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "pb",
+          "label": "PD/DD",
+          "unit": "x",
+          "value": 0.4233620095208938,
+          "status": "ok",
+          "formula": "PD/DD = piyasa değeri / özkaynak",
+          "inputs": [
+            {
+              "label": "Fiyat",
+              "value": 337.75,
+              "unit": "TRY",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance (gecikmeli)"
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 1373278203.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            },
+            {
+              "label": "TRY→USD kur",
+              "value": 0.01945280381314848,
+              "unit": "kur",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance"
+            },
+            {
+              "label": "Özkaynak",
+              "value": 21312000000.0,
+              "unit": "USD",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:StockholdersEquity"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "ps",
+          "label": "PD/Satış",
+          "unit": "x",
+          "value": 0.3744476737595156,
+          "status": "ok",
+          "formula": "PD/Satış = piyasa değeri / satış geliri",
+          "inputs": [
+            {
+              "label": "Fiyat",
+              "value": 337.75,
+              "unit": "TRY",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance (gecikmeli)"
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 1373278203.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            },
+            {
+              "label": "TRY→USD kur",
+              "value": 0.01945280381314848,
+              "unit": "kur",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance"
+            },
+            {
+              "label": "Satış geliri",
+              "value": 24096000000.0,
+              "unit": "USD",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:OperatingRevenue"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "ev_ebitda",
+          "label": "FD/FAVÖK",
+          "unit": "x",
+          "value": 4.028354349441534,
+          "status": "ok",
+          "formula": "FD/FAVÖK = (piyasa değeri + finansal borç − nakit) / FAVÖK",
+          "inputs": [
+            {
+              "label": "Fiyat",
+              "value": 337.75,
+              "unit": "TRY",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance (gecikmeli)"
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 1373278203.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            },
+            {
+              "label": "TRY→USD kur",
+              "value": 0.01945280381314848,
+              "unit": "kur",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance"
+            },
+            {
+              "label": "Toplam finansal borç",
+              "value": 17804000000.0,
+              "unit": "USD",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:TotalDebt"
+            },
+            {
+              "label": "Nakit",
+              "value": 2008000000.0,
+              "unit": "USD",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:CashAndCashEquivalents"
+            },
+            {
+              "label": "FAVÖK",
+              "value": 6161000000.0,
+              "unit": "USD",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:NormalizedEBITDA"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "net_debt_ebitda",
+          "label": "Net borç/FAVÖK",
+          "unit": "x",
+          "value": 2.5638695017042687,
+          "status": "ok",
+          "formula": "Net borç / FAVÖK = (finansal borç − nakit) / FAVÖK",
+          "inputs": [
+            {
+              "label": "Toplam finansal borç",
+              "value": 17804000000.0,
+              "unit": "USD",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:TotalDebt"
+            },
+            {
+              "label": "Nakit",
+              "value": 2008000000.0,
+              "unit": "USD",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:CashAndCashEquivalents"
+            },
+            {
+              "label": "FAVÖK",
+              "value": 6161000000.0,
+              "unit": "USD",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:NormalizedEBITDA"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "dividend_yield",
+          "label": "Temettü verimi",
+          "unit": "%",
+          "value": 0.0,
+          "status": "ok",
+          "formula": "Temettü verimi = son 12 ayda ödenen hisse başı brüt temettü / fiyat",
+          "inputs": [
+            {
+              "label": "Son 12 ay hisse başı temettü",
+              "value": 0,
+              "unit": "TRY",
+              "period": "0 ödeme",
+              "source": "Yahoo Finance"
+            },
+            {
+              "label": "Fiyat",
+              "value": 337.75,
+              "unit": "TRY",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance (gecikmeli)"
+            }
+          ],
+          "note": "Son 12 ayda temettü ödemesi yok."
+        },
+        {
+          "key": "payout_ratio",
+          "label": "Dağıtım oranı",
+          "unit": "%",
+          "value": 0.06510948905109488,
+          "status": "ok",
+          "formula": "Dağıtım oranı = 2025 yılında ödenen nakit temettü / 2024 net kârı",
+          "inputs": [
+            {
+              "label": "Ödenen temettü",
+              "value": -223000000.0,
+              "unit": "USD",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:CashDividendsPaid"
+            },
+            {
+              "label": "Net kâr",
+              "value": 3425000000.0,
+              "unit": "USD",
+              "period": "2024 (dönem sonu 2024-12-31)",
+              "source": "Yahoo Finance · yahoo:NetIncomeCommonStockholders"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "roe",
+          "label": "Özkaynak kârlılığı",
+          "unit": "%",
+          "value": 0.14327211855644725,
+          "status": "ok",
+          "formula": "Özkaynak kârlılığı = net kâr / ortalama özkaynak",
+          "inputs": [
+            {
+              "label": "Net kâr",
+              "value": 2910000000.0,
+              "unit": "USD",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:NetIncomeCommonStockholders"
+            },
+            {
+              "label": "Özkaynak (yıl sonu)",
+              "value": 21312000000.0,
+              "unit": "USD",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:StockholdersEquity"
+            },
+            {
+              "label": "Özkaynak (önceki yıl sonu)",
+              "value": 19310000000.0,
+              "unit": "USD",
+              "period": "2024 (dönem sonu 2024-12-31)",
+              "source": "Yahoo Finance · yahoo:StockholdersEquity"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "net_margin",
+          "label": "Net kâr marjı",
+          "unit": "%",
+          "value": 0.12076693227091634,
+          "status": "ok",
+          "formula": "Net kâr marjı = net kâr / satış geliri",
+          "inputs": [
+            {
+              "label": "Net kâr",
+              "value": 2910000000.0,
+              "unit": "USD",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:NetIncomeCommonStockholders"
+            },
+            {
+              "label": "Satış geliri",
+              "value": 24096000000.0,
+              "unit": "USD",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:OperatingRevenue"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "fcf_yield",
+          "label": "Serbest nakit akışı verimi",
+          "unit": "%",
+          "value": 0.25280705754639,
+          "status": "ok",
+          "formula": "SNA verimi = (işletme nakit akışı − yatırım harcaması) / piyasa değeri",
+          "inputs": [
+            {
+              "label": "Fiyat",
+              "value": 337.75,
+              "unit": "TRY",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance (gecikmeli)"
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 1373278203.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            },
+            {
+              "label": "TRY→USD kur",
+              "value": 0.01945280381314848,
+              "unit": "kur",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance"
+            },
+            {
+              "label": "Serbest nakit akışı",
+              "value": 2281000000.0,
+              "unit": "USD",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:FreeCashFlow"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "history": [
+        {
+          "fiscal_year": 2025,
+          "period_end": "2025-12-31",
+          "price": 268.5,
+          "pe": 2.9500313634317803,
+          "pb": 0.40280552118930557,
+          "ev_ebitda": 3.957245782760344,
+          "dividend_yield": 0.02563894972067039
+        },
+        {
+          "fiscal_year": 2024,
+          "period_end": "2024-12-31",
+          "price": 281.0,
+          "pe": 3.1956247188924776,
+          "pb": 0.5668055236772002,
+          "ev_ebitda": 3.3225537328428967,
+          "dividend_yield": 0.0
+        },
+        {
+          "fiscal_year": 2023,
+          "period_end": "2023-12-31",
+          "price": 228.60000610351562,
+          "pe": 1.7687277670996289,
+          "pb": 0.6845037849149547,
+          "ev_ebitda": 4.106072559896026,
+          "dividend_yield": 0.0
+        },
+        {
+          "fiscal_year": 2022,
+          "period_end": "2022-12-31",
+          "price": 140.89999389648438,
+          "pe": 4.096971578548483,
+          "pb": 1.071067814261644,
+          "ev_ebitda": 4.119266142793575,
+          "dividend_yield": 0.0
+        }
+      ],
+      "medians": {
+        "pe": {
+          "value": 3.072828041162129,
+          "years": 4
+        },
+        "pb": {
+          "value": 0.6256546542960775,
+          "years": 4
+        },
+        "ev_ebitda": {
+          "value": 4.031659171328185,
+          "years": 4
+        },
+        "dividend_yield": {
+          "value": 0.0,
+          "years": 4
+        }
+      },
+      "notes": [
+        "BIST geçmiş çarpanları yaklaşıktır: bedelsiz sermaye artırımları kaynakta eksik olabilir."
+      ],
+      "name": "Türk Hava Yollari Anonim Ortakligi",
+      "market": "BIST"
+    },
+    "BIST:ASELS": {
+      "symbol": "ASELS",
+      "price": 354.25,
+      "price_day": "2026-12-18",
+      "price_currency": "TRY",
+      "reporting_currency": "TRY",
+      "fiscal_year": 2025,
+      "basis": "Son yıllık rapor; temettü verimi son 12 ay",
+      "market_cap": 1615380000000.0,
+      "market_cap_currency": "TRY",
+      "metrics": [
+        {
+          "key": "pe",
+          "label": "F/K",
+          "unit": "x",
+          "value": 53.93676298686219,
+          "status": "ok",
+          "formula": "F/K = piyasa değeri / net kâr",
+          "inputs": [
+            {
+              "label": "Fiyat",
+              "value": 354.25,
+              "unit": "TRY",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance (gecikmeli)"
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 4560000000.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            },
+            {
+              "label": "Net kâr",
+              "value": 29949517000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:NetIncomeCommonStockholders"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "pb",
+          "label": "PD/DD",
+          "unit": "x",
+          "value": 6.450416098917337,
+          "status": "ok",
+          "formula": "PD/DD = piyasa değeri / özkaynak",
+          "inputs": [
+            {
+              "label": "Fiyat",
+              "value": 354.25,
+              "unit": "TRY",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance (gecikmeli)"
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 4560000000.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            },
+            {
+              "label": "Özkaynak",
+              "value": 250430356000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:StockholdersEquity"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "ps",
+          "label": "PD/Satış",
+          "unit": "x",
+          "value": 8.95220457777541,
+          "status": "ok",
+          "formula": "PD/Satış = piyasa değeri / satış geliri",
+          "inputs": [
+            {
+              "label": "Fiyat",
+              "value": 354.25,
+              "unit": "TRY",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance (gecikmeli)"
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 4560000000.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            },
+            {
+              "label": "Satış geliri",
+              "value": 180444938000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:OperatingRevenue"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "ev_ebitda",
+          "label": "FD/FAVÖK",
+          "unit": "x",
+          "value": 43.56308509945713,
+          "status": "ok",
+          "formula": "FD/FAVÖK = (piyasa değeri + finansal borç − nakit) / FAVÖK",
+          "inputs": [
+            {
+              "label": "Fiyat",
+              "value": 354.25,
+              "unit": "TRY",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance (gecikmeli)"
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 4560000000.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            },
+            {
+              "label": "Toplam finansal borç",
+              "value": 43065836000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:TotalDebt"
+            },
+            {
+              "label": "Nakit",
+              "value": 29086476000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:CashAndCashEquivalents"
+            },
+            {
+              "label": "FAVÖK",
+              "value": 37402295000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:NormalizedEBITDA"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "net_debt_ebitda",
+          "label": "Net borç/FAVÖK",
+          "unit": "x",
+          "value": 0.3737567440714534,
+          "status": "ok",
+          "formula": "Net borç / FAVÖK = (finansal borç − nakit) / FAVÖK",
+          "inputs": [
+            {
+              "label": "Toplam finansal borç",
+              "value": 43065836000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:TotalDebt"
+            },
+            {
+              "label": "Nakit",
+              "value": 29086476000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:CashAndCashEquivalents"
+            },
+            {
+              "label": "FAVÖK",
+              "value": 37402295000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:NormalizedEBITDA"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "dividend_yield",
+          "label": "Temettü verimi",
+          "unit": "%",
+          "value": 0.0012071474947071277,
+          "status": "ok",
+          "formula": "Temettü verimi = son 12 ayda ödenen hisse başı brüt temettü / fiyat",
+          "inputs": [
+            {
+              "label": "Son 12 ay hisse başı temettü",
+              "value": 0.427632,
+              "unit": "TRY",
+              "period": "1 ödeme",
+              "source": "Yahoo Finance"
+            },
+            {
+              "label": "Fiyat",
+              "value": 354.25,
+              "unit": "TRY",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance (gecikmeli)"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "payout_ratio",
+          "label": "Dağıtım oranı",
+          "unit": "%",
+          "value": 0.0,
+          "status": "ok",
+          "formula": "Dağıtım oranı = 2025 yılında ödenen nakit temettü / 2024 net kârı",
+          "inputs": [
+            {
+              "label": "Ödenen temettü",
+              "value": null,
+              "unit": "TRY",
+              "period": "2025",
+              "source": null
+            },
+            {
+              "label": "Net kâr",
+              "value": 20024831000.0,
+              "unit": "TRY",
+              "period": "2024 (dönem sonu 2024-12-31)",
+              "source": "Yahoo Finance · yahoo:NetIncomeCommonStockholders"
+            }
+          ],
+          "note": "2025 nakit akış tablosunda temettü ödemesi yok."
+        },
+        {
+          "key": "roe",
+          "label": "Özkaynak kârlılığı",
+          "unit": "%",
+          "value": 0.1379938084980796,
+          "status": "ok",
+          "formula": "Özkaynak kârlılığı = net kâr / ortalama özkaynak",
+          "inputs": [
+            {
+              "label": "Net kâr",
+              "value": 29949517000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:NetIncomeCommonStockholders"
+            },
+            {
+              "label": "Özkaynak (yıl sonu)",
+              "value": 250430356000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:StockholdersEquity"
+            },
+            {
+              "label": "Özkaynak (önceki yıl sonu)",
+              "value": 183640090000.0,
+              "unit": "TRY",
+              "period": "2024 (dönem sonu 2024-12-31)",
+              "source": "Yahoo Finance · yahoo:StockholdersEquity"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "net_margin",
+          "label": "Net kâr marjı",
+          "unit": "%",
+          "value": 0.16597593333430058,
+          "status": "ok",
+          "formula": "Net kâr marjı = net kâr / satış geliri",
+          "inputs": [
+            {
+              "label": "Net kâr",
+              "value": 29949517000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:NetIncomeCommonStockholders"
+            },
+            {
+              "label": "Satış geliri",
+              "value": 180444938000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:OperatingRevenue"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "fcf_yield",
+          "label": "Serbest nakit akışı verimi",
+          "unit": "%",
+          "value": 0.006644567841622404,
+          "status": "ok",
+          "formula": "SNA verimi = (işletme nakit akışı − yatırım harcaması) / piyasa değeri",
+          "inputs": [
+            {
+              "label": "Fiyat",
+              "value": 354.25,
+              "unit": "TRY",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance (gecikmeli)"
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 4560000000.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            },
+            {
+              "label": "Serbest nakit akışı",
+              "value": 10733502000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:FreeCashFlow"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "history": [
+        {
+          "fiscal_year": 2025,
+          "period_end": "2025-12-31",
+          "price": 231.6999969482422,
+          "pe": 35.27776378109819,
+          "pb": 4.2189453505548045,
+          "ev_ebitda": 28.622076428304315,
+          "dividend_yield": 0.001012727678422959
+        },
+        {
+          "fiscal_year": 2024,
+          "period_end": "2024-12-31",
+          "price": 72.5,
+          "pe": 16.509502627013433,
+          "pb": 1.8002604986743362,
+          "ev_ebitda": 16.806188193743573,
+          "dividend_yield": 0.0015426482758620688
+        },
+        {
+          "fiscal_year": 2023,
+          "period_end": "2023-12-31",
+          "price": 44.97999954223633,
+          "pe": 19.48610920537114,
+          "pb": 1.6270909148116066,
+          "ev_ebitda": 11.340351906543052,
+          "dividend_yield": 0.001950177876672312
+        },
+        {
+          "fiscal_year": 2022,
+          "period_end": "2022-12-31",
+          "price": 31.075000762939453,
+          "pe": 110.5351741657161,
+          "pb": 1.7745826659363042,
+          "ev_ebitda": 41.99961871252483,
+          "dividend_yield": 0.003246242880878945
+        }
+      ],
+      "medians": {
+        "pe": {
+          "value": 27.38193649323466,
+          "years": 4
+        },
+        "pb": {
+          "value": 1.7874215823053201,
+          "years": 4
+        },
+        "ev_ebitda": {
+          "value": 22.714132311023945,
+          "years": 4
+        },
+        "dividend_yield": {
+          "value": 0.0017464130762671905,
+          "years": 4
+        }
+      },
+      "notes": [
+        "TMS 29: 2023 sonrası TL finansallar enflasyona göre düzeltilmiştir; önceki yıllarla doğrudan karşılaştırılamaz. Rapor tarihinden bu yana geçen enflasyon çarpanları etkiler.",
+        "BIST geçmiş çarpanları yaklaşıktır: bedelsiz sermaye artırımları kaynakta eksik olabilir."
+      ],
+      "name": "ASELSAN Elektronik Sanayi ve Ticaret Anonim Sirketi",
+      "market": "BIST"
+    },
+    "BIST:BIMAS": {
+      "symbol": "BIMAS",
+      "price": 390.5,
+      "price_day": "2026-12-18",
+      "price_currency": "TRY",
+      "reporting_currency": "TRY",
+      "fiscal_year": 2025,
+      "basis": "Son yıllık rapor; temettü verimi son 12 ay",
+      "market_cap": 463047090000.0,
+      "market_cap_currency": "TRY",
+      "metrics": [
+        {
+          "key": "pe",
+          "label": "F/K",
+          "unit": "x",
+          "value": 24.85210422782006,
+          "status": "ok",
+          "formula": "F/K = piyasa değeri / net kâr",
+          "inputs": [
+            {
+              "label": "Fiyat",
+              "value": 390.5,
+              "unit": "TRY",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance (gecikmeli)"
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 1185780000.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            },
+            {
+              "label": "Net kâr",
+              "value": 18632108000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:NetIncomeCommonStockholders"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "pb",
+          "label": "PD/DD",
+          "unit": "x",
+          "value": 2.7964384896011363,
+          "status": "ok",
+          "formula": "PD/DD = piyasa değeri / özkaynak",
+          "inputs": [
+            {
+              "label": "Fiyat",
+              "value": 390.5,
+              "unit": "TRY",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance (gecikmeli)"
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 1185780000.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            },
+            {
+              "label": "Özkaynak",
+              "value": 165584579000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:StockholdersEquity"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "ps",
+          "label": "PD/Satış",
+          "unit": "x",
+          "value": 0.6421733014086299,
+          "status": "ok",
+          "formula": "PD/Satış = piyasa değeri / satış geliri",
+          "inputs": [
+            {
+              "label": "Fiyat",
+              "value": 390.5,
+              "unit": "TRY",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance (gecikmeli)"
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 1185780000.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            },
+            {
+              "label": "Satış geliri",
+              "value": 721062506000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:OperatingRevenue"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "ev_ebitda",
+          "label": "FD/FAVÖK",
+          "unit": "x",
+          "value": 7.43609409740154,
+          "status": "ok",
+          "formula": "FD/FAVÖK = (piyasa değeri + finansal borç − nakit) / FAVÖK",
+          "inputs": [
+            {
+              "label": "Fiyat",
+              "value": 390.5,
+              "unit": "TRY",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance (gecikmeli)"
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 1185780000.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            },
+            {
+              "label": "Toplam finansal borç",
+              "value": 52726368000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:TotalDebt"
+            },
+            {
+              "label": "Nakit",
+              "value": 3460632000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:CashAndCashEquivalents"
+            },
+            {
+              "label": "FAVÖK",
+              "value": 68895420000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:NormalizedEBITDA"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "net_debt_ebitda",
+          "label": "Net borç/FAVÖK",
+          "unit": "x",
+          "value": 0.7150799864490267,
+          "status": "ok",
+          "formula": "Net borç / FAVÖK = (finansal borç − nakit) / FAVÖK",
+          "inputs": [
+            {
+              "label": "Toplam finansal borç",
+              "value": 52726368000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:TotalDebt"
+            },
+            {
+              "label": "Nakit",
+              "value": 3460632000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:CashAndCashEquivalents"
+            },
+            {
+              "label": "FAVÖK",
+              "value": 68895420000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:NormalizedEBITDA"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "dividend_yield",
+          "label": "Temettü verimi",
+          "unit": "%",
+          "value": 0.01792573623559539,
+          "status": "ok",
+          "formula": "Temettü verimi = son 12 ayda ödenen hisse başı brüt temettü / fiyat",
+          "inputs": [
+            {
+              "label": "Son 12 ay hisse başı temettü",
+              "value": 7.0,
+              "unit": "TRY",
+              "period": "3 ödeme",
+              "source": "Yahoo Finance"
+            },
+            {
+              "label": "Fiyat",
+              "value": 390.5,
+              "unit": "TRY",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance (gecikmeli)"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "payout_ratio",
+          "label": "Dağıtım oranı",
+          "unit": "%",
+          "value": 0.3338841797122747,
+          "status": "ok",
+          "formula": "Dağıtım oranı = 2025 yılında ödenen nakit temettü / 2024 net kârı",
+          "inputs": [
+            {
+              "label": "Ödenen temettü",
+              "value": -8122942000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:CashDividendsPaid"
+            },
+            {
+              "label": "Net kâr",
+              "value": 24328622000.0,
+              "unit": "TRY",
+              "period": "2024 (dönem sonu 2024-12-31)",
+              "source": "Yahoo Finance · yahoo:NetIncomeCommonStockholders"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "roe",
+          "label": "Özkaynak kârlılığı",
+          "unit": "%",
+          "value": 0.11660865786728683,
+          "status": "ok",
+          "formula": "Özkaynak kârlılığı = net kâr / ortalama özkaynak",
+          "inputs": [
+            {
+              "label": "Net kâr",
+              "value": 18632108000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:NetIncomeCommonStockholders"
+            },
+            {
+              "label": "Özkaynak (yıl sonu)",
+              "value": 165584579000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:StockholdersEquity"
+            },
+            {
+              "label": "Özkaynak (önceki yıl sonu)",
+              "value": 153981881000.0,
+              "unit": "TRY",
+              "period": "2024 (dönem sonu 2024-12-31)",
+              "source": "Yahoo Finance · yahoo:StockholdersEquity"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "net_margin",
+          "label": "Net kâr marjı",
+          "unit": "%",
+          "value": 0.025839795919162658,
+          "status": "ok",
+          "formula": "Net kâr marjı = net kâr / satış geliri",
+          "inputs": [
+            {
+              "label": "Net kâr",
+              "value": 18632108000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:NetIncomeCommonStockholders"
+            },
+            {
+              "label": "Satış geliri",
+              "value": 721062506000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:OperatingRevenue"
+            }
+          ],
+          "note": null
+        },
+        {
+          "key": "fcf_yield",
+          "label": "Serbest nakit akışı verimi",
+          "unit": "%",
+          "value": 0.04237224771243028,
+          "status": "ok",
+          "formula": "SNA verimi = (işletme nakit akışı − yatırım harcaması) / piyasa değeri",
+          "inputs": [
+            {
+              "label": "Fiyat",
+              "value": 390.5,
+              "unit": "TRY",
+              "period": "2026-12-18",
+              "source": "Yahoo Finance (gecikmeli)"
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 1185780000.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            },
+            {
+              "label": "Serbest nakit akışı",
+              "value": 19620346000.0,
+              "unit": "TRY",
+              "period": "2025 (dönem sonu 2025-12-31)",
+              "source": "Yahoo Finance · yahoo:FreeCashFlow"
+            }
+          ],
+          "note": null
+        }
+      ],
+      "history": [
+        {
+          "fiscal_year": 2025,
+          "period_end": "2025-12-31",
+          "price": 268.25,
+          "pe": 17.07190002333606,
+          "pb": 1.9209849547644169,
+          "ev_ebitda": 5.332012215035484,
+          "dividend_yield": 0.024231127679403542
+        },
+        {
+          "fiscal_year": 2024,
+          "period_end": "2024-12-31",
+          "price": 264.25,
+          "pe": 12.925413531436346,
+          "pb": 2.0421720916631743,
+          "ev_ebitda": 5.641607916847529,
+          "dividend_yield": 0.01892147587511826
+        },
+        {
+          "fiscal_year": 2023,
+          "period_end": "2023-12-31",
+          "price": 150.375,
+          "pe": 8.053945830244379,
+          "pb": 1.7993816002642773,
+          "ev_ebitda": 3.966394859005147,
+          "dividend_yield": 0.01662510390689942
+        },
+        {
+          "fiscal_year": 2022,
+          "period_end": "2022-12-31",
+          "price": 68.44999694824219,
+          "pe": 4.9315129317107305,
+          "pb": 1.4172598108770589,
+          "ev_ebitda": 3.2696538047863744,
+          "dividend_yield": 0.0219138066745892
+        }
+      ],
+      "medians": {
+        "pe": {
+          "value": 10.489679680840363,
+          "years": 4
+        },
+        "pb": {
+          "value": 1.8601832775143472,
+          "years": 4
+        },
+        "ev_ebitda": {
+          "value": 4.649203537020316,
+          "years": 4
+        },
+        "dividend_yield": {
+          "value": 0.02041764127485373,
+          "years": 4
+        }
+      },
+      "notes": [
+        "TMS 29: 2023 sonrası TL finansallar enflasyona göre düzeltilmiştir; önceki yıllarla doğrudan karşılaştırılamaz. Rapor tarihinden bu yana geçen enflasyon çarpanları etkiler.",
+        "BIST geçmiş çarpanları yaklaşıktır: bedelsiz sermaye artırımları kaynakta eksik olabilir."
+      ],
+      "name": "BIM Birlesik Magazalar A.S.",
+      "market": "BIST"
+    }
+  }
 }

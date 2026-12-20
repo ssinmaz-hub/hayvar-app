@@ -11,6 +11,7 @@ import { ASSET_CLASS_LABEL } from '../types';
 import { formatMultiple, formatPercent, formatTRDate } from '../format';
 import { maxDrawdown } from '../calc';
 import { assertCompliant, DISCLAIMER_SHORT } from '../compliance';
+import { valuationCardFields, type Valuation } from '../valuation';
 
 const AMOUNT_RE = /[₺$€]\s?\d|\d[\d.,]*\s?(TL|TRY|USD|EUR|dolar|lira)\b|\d{1,3}(\.\d{3}){1,}(,\d+)?(?!\s*x)/iu;
 
@@ -83,6 +84,8 @@ export interface VerificationInput {
   payoutRatio?: number | null;     // dağıtım oranı
   expenseRatio?: number | null;    // fon/ETF yönetim ücreti
   leverage?: number | null;
+  /** Backend değerleme motorunun sonucu; verilirse yukarıdaki tekil çarpanların yerine geçer. */
+  valuation?: Valuation | null;
   sources: string[];
 }
 
@@ -91,16 +94,22 @@ export function verificationCard(v: VerificationInput): DecisionCard {
   const first = v.history[0], last = v.history[v.history.length - 1];
   const metrics: CardMetric[] = [];
   const push = (label: string, value: string | null, hint?: string) => { if (value && value !== '–') metrics.push({ label, value, hint }); };
-  push('F/K', v.pe != null && v.pe > 0 ? formatMultiple(v.pe) : v.pe != null ? 'Zarar' : null);
-  push('PD/DD', v.pb != null ? formatMultiple(v.pb) : null);
-  push('FD/FAVÖK', v.evEbitda != null ? formatMultiple(v.evEbitda) : null);
-  push('Temettü verimi', v.dividendYield != null ? formatPercent(v.dividendYield) : null);
-  push('Dağıtım oranı', v.payoutRatio != null ? formatPercent(v.payoutRatio) : null);
+  if (v.valuation) {
+    for (const f of valuationCardFields(v.valuation)) push(f.label, f.value, f.hint);
+  } else {
+    push('F/K', v.pe != null && v.pe > 0 ? formatMultiple(v.pe) : v.pe != null ? 'Zarar' : null);
+    push('PD/DD', v.pb != null ? formatMultiple(v.pb) : null);
+    push('FD/FAVÖK', v.evEbitda != null ? formatMultiple(v.evEbitda) : null);
+    push('Temettü verimi', v.dividendYield != null ? formatPercent(v.dividendYield) : null);
+    push('Dağıtım oranı', v.payoutRatio != null ? formatPercent(v.payoutRatio) : null);
+  }
   push('Yönetim ücreti', v.expenseRatio != null ? formatPercent(v.expenseRatio, { decimals: 2 }) : null);
   push('Kaldıraç', v.leverage ? `${v.leverage}x` : null, v.leverage && Math.abs(v.leverage) > 1 ? 'Günlük yeniden dengelenir; uzun vadede getirisi endeksin katı olmayabilir' : undefined);
   if (first && last) push('Dönem getirisi', formatPercent(last.value / first.value - 1, { sign: true }), `${formatTRDate(first.date)} – ${formatTRDate(last.date)}`);
-  push('En büyük düşüş', formatPercent(dd.maxDrawdown), dd.peakDate && dd.troughDate ? `${formatTRDate(dd.peakDate)} → ${formatTRDate(dd.troughDate)}` : undefined);
-  push('Zirveye uzaklık', formatPercent(dd.currentDrawdown));
+  if (v.history.length >= 2) {   // fiyat geçmişi yoksa "%0" düşüş yanıltıcı olur
+    push('En büyük düşüş', formatPercent(dd.maxDrawdown), dd.peakDate && dd.troughDate ? `${formatTRDate(dd.peakDate)} → ${formatTRDate(dd.troughDate)}` : undefined);
+    push('Zirveye uzaklık', formatPercent(dd.currentDrawdown));
+  }
 
   return finalize({
     id: `verify-${v.symbol}-${v.asOf.slice(0, 10)}`,
@@ -109,10 +118,12 @@ export function verificationCard(v: VerificationInput): DecisionCard {
     subtitle: `${v.name} · ${ASSET_CLASS_LABEL[v.assetClass]}`,
     metrics,
     assumptions: [
-      'Çarpanlar son 12 ay verisiyle hesaplanır.',
+      v.valuation?.fiscalYear
+        ? `Çarpanlar ${v.valuation.fiscalYear} yıllık raporu ve ${formatTRDate(v.valuation.priceDay)} fiyatıyla; temettü verimi son 12 ay.`
+        : 'Çarpanlar son yıllık rapora dayanır; temettü verimi son 12 ay.',
       'Düşüş, kapanış fiyatlarıyla ölçülür; temettü düzeltmesi kaynağa bağlıdır.',
     ],
     asOf: v.asOf,
-    dataSources: v.sources,
+    dataSources: v.valuation ? [...v.sources, v.valuation.source] : v.sources,
   });
 }

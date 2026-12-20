@@ -29,12 +29,17 @@ YAHOO_METRICS: dict[str, list[str]] = {
     "capex": ["CapitalExpenditure"],
     "free_cash_flow": ["FreeCashFlow"],
     "dividends_paid": ["CashDividendsPaid"],
+    "depreciation_amortization": ["ReconciledDepreciation", "DepreciationAndAmortization"],
+    "ebitda": ["NormalizedEBITDA", "EBITDA"],
+    "pretax_income": ["PretaxIncome"],
+    "interest_expense": ["InterestExpense"],
     "shares_outstanding": ["OrdinarySharesNumber", "ShareIssued"],
 }
 
 
 def daily_bars(yahoo_sym: str, range_: str = "10y") -> dict:
-    """{'currency', 'name', 'exchange', 'bars': [{day, open, high, low, close, adj_close, volume}]}"""
+    """{'currency', 'name', 'exchange', 'bars': [{day, open, high, low, close, adj_close, volume}],
+        'splits': [{day, ratio}], 'dividends': [{day, amount}]}"""
     r = get(CHART.format(sym=yahoo_sym), headers=HEADERS,
             params={"range": range_, "interval": "1d", "events": "div,split"})
     res = (r.json().get("chart") or {}).get("result")
@@ -57,7 +62,16 @@ def daily_bars(yahoo_sym: str, range_: str = "10y") -> dict:
         })
     # Aynı güne düşen tekrarları temizle (son kayıt kalsın)
     dedup = {b["day"]: b for b in bars}
+    off = meta.get("gmtoffset", 0)
+    day_of = lambda t: datetime.fromtimestamp(t + off, tz=timezone.utc).date()  # noqa: E731
+    events = res.get("events") or {}
+    splits = [{"day": day_of(x["date"]), "ratio": x["numerator"] / x["denominator"]}
+              for x in (events.get("splits") or {}).values() if x.get("denominator")]
+    dividends = [{"day": day_of(x["date"]), "amount": x["amount"]}
+                 for x in (events.get("dividends") or {}).values() if x.get("amount")]
     return {
+        "splits": sorted(splits, key=lambda x: x["day"]),
+        "dividends": sorted(dividends, key=lambda x: x["day"]),
         "currency": meta.get("currency"),
         "name": meta.get("longName") or meta.get("shortName"),
         "exchange": meta.get("fullExchangeName"),

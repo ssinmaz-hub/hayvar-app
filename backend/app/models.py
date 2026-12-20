@@ -50,6 +50,22 @@ class PriceBar(Base):
     volume: Mapped[float | None] = mapped_column(Float)
 
 
+class CorporateAction(Base):
+    """Hisse bölünmesi / bedelsiz (split) ve nakit temettü. Kaynak: Yahoo chart olayları.
+
+    split: value = yeni adet / eski adet (10:1 bölünme -> 10). Yahoo fiyatları bunlara göre
+    geriye dönük düzeltilmiştir; geçmiş hisse adetlerini bugünkü adede çevirmek için kullanılır.
+    dividend: value = hisse başı brüt temettü (fiyat para biriminde, bölünmeye göre düzeltilmiş).
+    """
+    __tablename__ = "corporate_actions"
+    __table_args__ = (UniqueConstraint("security_id", "kind", "day"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    security_id: Mapped[int] = mapped_column(ForeignKey("securities.id", ondelete="CASCADE"), index=True)
+    kind: Mapped[str] = mapped_column(String(10))   # split | dividend
+    day: Mapped[date] = mapped_column(Date)
+    value: Mapped[float] = mapped_column(Float)
+
+
 class FinancialFact(Base):
     """Bir şirketin bir mali yıldaki tek bir kalemi (ör. 2024 net kâr)."""
     __tablename__ = "financial_facts"

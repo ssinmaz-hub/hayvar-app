@@ -3,7 +3,8 @@
  * veriyi kurucuya JSON olarak verin.
  */
 import type { CorporateEvent, CpiSeries, FxSnapshot, ISODate, NewsItem, PricePoint, Quote } from '../types';
-import type { DisclosureProvider, FundProvider, FxProvider, MacroProvider, MarketDataProvider, Providers } from './index';
+import type { DisclosureProvider, FundamentalsProvider, FundProvider, FxProvider, MacroProvider, MarketDataProvider, Providers } from './index';
+import { parseValuation, type Valuation } from '../valuation';
 
 export interface MockData {
   quotes: Quote[];
@@ -15,6 +16,8 @@ export interface MockData {
   cpi: CpiSeries;
   rates: Record<string, number>;
   funds?: { code: string; name: string; kind: string; expenseRatio?: number }[];
+  /** instrumentId -> backend /valuation yanıtı (snake_case) */
+  valuations?: Record<string, Record<string, unknown>>;
 }
 
 export function createMockProviders(d: MockData): Providers {
@@ -53,5 +56,12 @@ export function createMockProviders(d: MockData): Providers {
     async getCpi(fromMonth) { return Object.fromEntries(Object.entries(d.cpi).filter(([k]) => k >= fromMonth)); },
     async getRates() { return d.rates; },
   };
-  return { market, fx, funds, disclosures, macro };
+  const fundamentals: FundamentalsProvider = {
+    name: 'mock',
+    async getValuation(id): Promise<Valuation | null> {
+      const raw = d.valuations?.[id];
+      return raw ? parseValuation(raw, 'Örnek veri') : null;
+    },
+  };
+  return { market, fundamentals, fx, funds, disclosures, macro };
 }

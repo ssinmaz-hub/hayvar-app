@@ -19,3 +19,7 @@ ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "test-admin")
 
 # Kaynaklara nazik davranmak için istekler arası bekleme (saniye).
 REQUEST_PAUSE = float(os.getenv("REQUEST_PAUSE", "0.25"))
+
+# Web sürümünün API'ye erişebileceği adresler (virgülle). Mobil uygulama için gerekmez.
+CORS_ORIGINS = [o.strip() for o in os.getenv(
+    "CORS_ORIGINS", "http://localhost:8081,http://localhost:19006,http://127.0.0.1:8090").split(",") if o.strip()]

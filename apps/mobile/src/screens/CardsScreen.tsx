@@ -4,14 +4,18 @@
  * altta veri zamanı, varsayımlar, uyarı ve denetim kodu (fingerprint) bulunur.
  * "Denetim modu" açıkken kartın üretim bilgileri de görüntüye eklenir.
  */
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
-import { buildShareLink, formatTRDateTime, portfolioCard, stampFooter, verificationCard, type DecisionCard } from '@hayvar/core';
+import {
+  buildShareLink, FeatureLockedError, formatTRDateTime, portfolioCard, stampFooter, verificationCard,
+  type DecisionCard, type Valuation,
+} from '@hayvar/core';
 import { AllocationBar, Card, Chip, Disclaimer, Legend, Notice } from '../components/ui';
 import { colors, font, radius, space } from '../theme';
-import { summarize, type AppData } from '../services/data';
+import { providers, summarize, type AppData } from '../services/data';
+import { ValuationDetails } from './ValuationDetails';
 import { log } from '../services/logger';
 
 export function CardsScreen({ data, focusId }: { data: AppData; focusId?: string | null }) {
@@ -20,20 +24,38 @@ export function CardsScreen({ data, focusId }: { data: AppData; focusId?: string
   const [audit, setAudit] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const shotRef = useRef<React.ComponentRef<typeof View>>(null);
+  const [valuation, setValuation] = useState<Valuation | null>(null);
+  const [valState, setValState] = useState<'idle' | 'loading' | 'locked' | 'error'>('idle');
+
+  // Seçilen hissenin çarpanları (backend değerleme motoru; fon/altın için yok)
+  useEffect(() => {
+    setValuation(null);
+    if (selected === 'portfolio') { setValState('idle'); return; }
+    let alive = true;
+    setValState('loading');
+    providers.fundamentals.getValuation(selected)
+      .then((v) => { if (alive) { setValuation(v); setValState('idle'); } })
+      .catch((e) => {
+        if (!alive) return;
+        if (e instanceof FeatureLockedError) setValState('locked');
+        else { log.warn('çarpanlar alınamadı', { message: String(e) }); setValState('error'); }
+      });
+    return () => { alive = false; };
+  }, [selected]);
 
   const card: DecisionCard | null = useMemo(() => {
     try {
       if (selected === 'portfolio') return portfolioCard(summarize(data, 'TRY'));
       const inst = holdings.find((i) => i.id === selected)!;
       const history = data.history.get(inst.id) ?? [];
-      // TODO(veri): F/K, PD/DD, temettü verimi backend'deki finansallardan gelecek (Adım 2 hesaplama motoru).
       return verificationCard({ symbol: inst.symbol, name: inst.name, assetClass: inst.assetClass, asOf: new Date().toISOString(),
-        history, leverage: inst.leverage ?? null, sources: [data.quotes.find((q) => q.instrumentId === inst.id)?.source ?? 'Hayvar'] });
+        history, leverage: inst.leverage ?? null, valuation,
+        sources: [data.quotes.find((q) => q.instrumentId === inst.id)?.source ?? 'Hayvar'] });
     } catch (e) {
       log.warn('kart üretilemedi', { message: String(e) });
       return null;
     }
-  }, [selected, data]);
+  }, [selected, data, valuation]);
 
   const share = async () => {
     setError(null);
@@ -93,6 +115,10 @@ export function CardsScreen({ data, focusId }: { data: AppData; focusId?: string
             <Chip label={audit ? 'Denetim modu açık' : 'Denetim modu'} active={audit} onPress={() => setAudit(!audit)} />
           </View>
           {error ? <Notice text={error} /> : null}
+          {valState === 'loading' ? <Text style={st.small}>Çarpanlar yükleniyor…</Text> : null}
+          {valState === 'locked' ? <Notice tone="info" text="Çarpanlar planınızda yok." /> : null}
+          {valState === 'error' ? <Notice text="Çarpanlar şu an alınamadı; kart fiyat verisiyle oluşturuldu." /> : null}
+          {valuation ? <ValuationDetails v={valuation} /> : null}
           <Card>
             <Text style={st.small}>Paylaşım bağlantısı (kampanya etiketli): {link}</Text>
             <Text style={st.small}>Kartlarda bakiye ve tutar yer almaz; yalnızca oran, çarpan, düşüş ve dağılım gösterilir.</Text>

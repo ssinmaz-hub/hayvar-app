@@ -28,9 +28,9 @@ kullanır. Sunucu tarafında TS gerekirse (ör. alarm zamanlayıcısı) aynı pa
 | Akıllı alarmlar | ✅ 9 tür: fiyat, % hareket, bilanço/temettü tarihi, ağırlık sapması, kur, faiz, maksimum düşüş | Sunucuda zamanlanmış değerlendirme + push bildirimi, kural formu |
 | Açıklanabilir AI özetleri | ✅ Kaynak bağlantılı kart sözleşmesi, kural tabanlı üretici, uyum doğrulaması | Claude ile özet (backend), KAP bağlantısı |
 | Güvenlik & izin şeffaflığı | ✅ Biyometrik kilit, 60 sn otomatik kilit, şifreli yerel depo, izin ekranı, PII'siz log | Gerçek oturum yönetimi (giriş sistemi), açık bankacılık |
-| Karar kartları | ✅ Tutarsız kart (otomatik denetim), 4:5 görsel, denetim kodu, paylaşım | Çarpanlar (F/K, PD/DD) için hesaplama motoru |
+| Karar kartları | ✅ Tutarsız kart (otomatik denetim), 4:5 görsel, denetim kodu, paylaşım | – |
 | Sabah/akşam brifingi | ✅ Kaynaklı, tarih damgalı, maskeli, ≤2 dk | Endeksler (XU100, S&P 500), zamanlanmış push |
-| Veride doğrulama kartı | ✅ Dönem getirisi, maksimum düşüş, kaldıraç uyarısı | Çarpanlar, dağıtım oranı, fon ücretleri (TEFAS) |
+| Veride doğrulama kartı | ✅ Dönem getirisi, maksimum düşüş, kaldıraç uyarısı, çarpanlar (F/K, PD/DD, FD/FAVÖK, temettü verimi, dağıtım oranı) ve geçmiş medyanı, "Nasıl hesaplandı?" | Çeyreklik / son 12 ay finansallar, fon ücretleri (TEFAS), sektör karşılaştırması |
 | Uyum & itibar koruması | ✅ Getiri vaadi/yönlendirme denetimi, uyarı metinleri, tarih damgası | Hukuki gözden geçirme (SPK) |
 | Anonim kıyaslama | ✅ Yüzdelik hesap, k-anonimlik eşiği | Sunucuda oran dağılımı toplama (izinli kullanıcılar) |
 | Deep-link & attribution | ✅ Uygulama/web bağlantısı çözümleme, UTM, ilk/son dokunuş | Ertelenmiş deep link (MMP / Install Referrer), web sitesi |
@@ -40,7 +40,7 @@ kullanır. Sunucu tarafında TS gerekirse (ör. alarm zamanlayıcısı) aynı pa
 ## Sonraki adımlar (öneri sırası)
 
 1. ~~İşlem girişi ve içe aktarma~~ ✅
-2. **Hesaplama motoru (backend)**: F/K, PD/DD, FD/FAVÖK, temettü verimi, dağıtım oranı → doğrulama kartına.
+2. ~~Hesaplama motoru: çarpanlar~~ ✅ — sırada: adil değer ve finansal sağlık skoru (aynı motorun üstüne).
 3. **KAP ve TEFAS bağlantısı**: ağ izni ve kullanım şartları kontrolü gerekli.
 4. **TCMB EVDS**: resmî kur, TÜFE, politika faizi (API anahtarı gerekir).
 5. **Alarm zamanlayıcısı + push bildirimi** (expo-notifications).
@@ -57,5 +57,8 @@ kullanır. Sunucu tarafında TS gerekirse (ör. alarm zamanlayıcısı) aynı pa
   TL rakamlar yıllar arasında doğrudan karşılaştırılamaz.
 - Web sürümünde biyometrik kilit ve şifreli depo yoktur (yalnızca önizleme içindir); web'de girilen
   işlemler sayfa yenilenince kaybolur.
+- Çarpanlar son yıllık rapora dayanır (çeyreklik yok); BIST'te ~4 yıl geçmiş vardır ve
+  bedelsiz sermaye artırımları nedeniyle geçmiş çarpanlar yaklaşıktır. Banka/sigorta listesi elle
+  tutulur (`FINANCIALS`); çok sınıflı hisselerde (V, BRK.B) çarpan hesaplanmaz.
 - CSV içe aktarımı genel sütun eşleştirmesiyle çalışır; aracı kurumların gerçek döküm biçimleriyle
   henüz denenmedi. Bölünme/bedelsiz sermaye artırımı işlem türü yok (adet elle düzeltilmeli).

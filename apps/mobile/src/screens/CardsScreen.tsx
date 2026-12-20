@@ -10,12 +10,13 @@ import { captureRef } from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
 import {
   buildShareLink, FeatureLockedError, formatTRDateTime, portfolioCard, stampFooter, verificationCard,
-  type DecisionCard, type Valuation,
+  type DecisionCard, type FairValue, type Health, type Valuation,
 } from '@hayvar/core';
 import { AllocationBar, Card, Chip, Disclaimer, Legend, Notice } from '../components/ui';
 import { colors, font, radius, space } from '../theme';
 import { providers, summarize, type AppData } from '../services/data';
 import { ValuationDetails } from './ValuationDetails';
+import { FairValueDetails, HealthDetails } from './AnalysisDetails';
 import { log } from '../services/logger';
 
 export function CardsScreen({ data, focusId }: { data: AppData; focusId?: string | null }) {
@@ -40,6 +41,29 @@ export function CardsScreen({ data, focusId }: { data: AppData; focusId?: string
         if (e instanceof FeatureLockedError) setValState('locked');
         else { log.warn('çarpanlar alınamadı', { message: String(e) }); setValState('error'); }
       });
+    return () => { alive = false; };
+  }, [selected]);
+
+  // Model değeri ve sağlık skoru (Pro): kartta değil, yalnızca ayrıntı bölümünde
+  type Load<T> = { data: T | null; state: 'idle' | 'loading' | 'locked' | 'error' };
+  const [fair, setFair] = useState<Load<FairValue>>({ data: null, state: 'idle' });
+  const [health, setHealth] = useState<Load<Health>>({ data: null, state: 'idle' });
+  useEffect(() => {
+    setFair({ data: null, state: 'idle' });
+    setHealth({ data: null, state: 'idle' });
+    if (selected === 'portfolio') return;
+    let alive = true;
+    const run = <T,>(p: Promise<T | null>, set: (v: Load<T>) => void, what: string) => {
+      set({ data: null, state: 'loading' });
+      p.then((d) => { if (alive) set({ data: d, state: 'idle' }); })
+        .catch((e) => {
+          if (!alive) return;
+          if (e instanceof FeatureLockedError) set({ data: null, state: 'locked' });
+          else { log.warn(`${what} alınamadı`, { message: String(e) }); set({ data: null, state: 'error' }); }
+        });
+    };
+    run(providers.fundamentals.getFairValue(selected), setFair, 'model değeri');
+    run(providers.fundamentals.getHealth(selected), setHealth, 'sağlık skoru');
     return () => { alive = false; };
   }, [selected]);
 
@@ -119,6 +143,12 @@ export function CardsScreen({ data, focusId }: { data: AppData; focusId?: string
           {valState === 'locked' ? <Notice tone="info" text="Çarpanlar planınızda yok." /> : null}
           {valState === 'error' ? <Notice text="Çarpanlar şu an alınamadı; kart fiyat verisiyle oluşturuldu." /> : null}
           {valuation ? <ValuationDetails v={valuation} /> : null}
+          {health.state === 'locked' ? <Notice tone="info" text="Finansal sağlık skoru planınızda yok." /> : null}
+          {health.state === 'error' ? <Notice text="Sağlık skoru şu an alınamadı." /> : null}
+          {health.data ? <HealthDetails h={health.data} /> : null}
+          {fair.state === 'locked' ? <Notice tone="info" text="Model değeri (adil değer) planınızda yok." /> : null}
+          {fair.state === 'error' ? <Notice text="Model değeri şu an alınamadı." /> : null}
+          {fair.data ? <FairValueDetails fv={fair.data} /> : null}
           <Card>
             <Text style={st.small}>Paylaşım bağlantısı (kampanya etiketli): {link}</Text>
             <Text style={st.small}>Kartlarda bakiye ve tutar yer almaz; yalnızca oran, çarpan, düşüş ve dağılım gösterilir.</Text>

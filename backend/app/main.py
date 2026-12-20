@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from . import plans as P
 from . import valuation as V
+from . import analysis as A
 from .config import ADMIN_TOKEN, CORS_ORIGINS
 from .db import SessionLocal, get_session, init_db
 from .ingest import fx_table
@@ -157,6 +158,37 @@ def get_valuation(symbol: str, s: Session = Depends(get_session), user=Depends(r
         out["locked"] = ["multiples_history"]
     out["name"], out["market"] = x.name, x.market
     out["data_notes"] = [n for n in (x.data_notes or "").split("\n") if n]
+    return out
+
+
+def _inputs(s: Session, symbol: str):
+    x = _get_security(s, symbol)
+    inp = V.load_inputs(s, x, fx_table(s))
+    if inp is None:
+        raise HTTPException(404, "Fiyat verisi yok")
+    return x, inp
+
+
+@app.get("/api/securities/{symbol}/fair-value")
+def get_fair_value(symbol: str, s: Session = Depends(get_session), user=Depends(require_feature("fair_value"))):
+    """Adil değer: modeller (DCF, geçmiş F/K, geçmiş PD/DD, temettü), varsayımlar ve duyarlılık."""
+    x, inp = _inputs(s, symbol)
+    rf, src = A.risk_free(s, inp.price_day)
+    out = A.fair_value(inp, rf, src)
+    out["name"], out["market"] = x.name, x.market
+    return out
+
+
+@app.get("/api/securities/{symbol}/health")
+def get_health(symbol: str, s: Session = Depends(get_session), user=Depends(require_feature("health_score"))):
+    """Finansal sağlık skoru: 4 kategori, her kontrol eşik ve değeriyle. Öne çıkanlar plana bağlıdır."""
+    x, inp = _inputs(s, symbol)
+    tips = P.has_feature(s, user, "pro_tips")
+    out = A.health(inp, with_highlights=tips)
+    if not tips:
+        out["highlights"] = []
+        out["locked"] = ["pro_tips"]
+    out["name"], out["market"] = x.name, x.market
     return out
 
 

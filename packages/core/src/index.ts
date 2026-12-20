@@ -13,3 +13,4 @@ export * from './ledger';
 export * from './import/csv';
 export * from './text';
 export * from './valuation';
+export * from './analysis';

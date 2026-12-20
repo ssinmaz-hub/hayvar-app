@@ -51,6 +51,7 @@ class Fact:
     tag: str | None = None
     filed: date | None = None
     quality_flag: str | None = None
+    value_usd: float | None = None   # USD karşılığı (büyüme ve USD bazlı modeller için)
 
 
 @dataclass
@@ -192,6 +193,7 @@ def compute(inp: ValuationInputs, history_years: int | None = None) -> dict:
         notes.append(f"{pc}/{rc} kuru bulunamadı; piyasa değerine dayalı çarpanlar hesaplanmadı.")
     mc = inp.price * shares * fxr if shares_ok and fxr else None
     out["market_cap"] = mc
+    out["shares"], out["shares_source"] = (shares, shares_src) if mc is not None else (None, None)
     mc_inputs = [_inp("Fiyat", inp.price, pc, inp.price_day.isoformat(), "Yahoo Finance (gecikmeli)"),
                  _inp("Hisse adedi", shares, "adet", None, shares_src)]
     if pc != rc and fxr:
@@ -356,7 +358,7 @@ def load_inputs(s: Session, sec: Security, fx: FxTable) -> ValuationInputs | Non
     facts: dict[int, dict[str, Fact]] = {}
     for f in s.scalars(select(FinancialFact).where(FinancialFact.security_id == sec.id)):
         facts.setdefault(f.fiscal_year, {})[f.metric] = Fact(f.value, f.period_end, f.source, f.source_tag,
-                                                               f.filed, f.quality_flag)
+                                                               f.filed, f.quality_flag, f.value_usd)
     # Her yılın dönem sonu aynı olmalı: farklı dönem sonlu kalemleri (ör. mali yıl değişimi) ayıkla.
     for fy, F in facts.items():
         ends = [x.period_end for x in F.values()]

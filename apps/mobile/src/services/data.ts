@@ -22,7 +22,11 @@ import { loadPortfolio, savePortfolio, storageAvailable, wipePortfolio } from '.
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
 const mock = createMockProviders(marketJson as unknown as MockData);
-export const providers: Providers = API_URL ? withFallback(createHayvarApiProviders({ baseUrl: API_URL }), mock) : mock;
+// Test ortamı: giriş sistemi gelene kadar plan, backend'deki kullanıcı kimliğiyle seçilir (X-User-Id).
+const USER_ID = process.env.EXPO_PUBLIC_USER_ID;
+const apiHeaders = (): Record<string, string> => (USER_ID ? { 'X-User-Id': USER_ID } : {});
+export const providers: Providers = API_URL
+  ? withFallback(createHayvarApiProviders({ baseUrl: API_URL, headers: apiHeaders }), mock) : mock;
 /** Piyasa verisi örnek mi (backend bağlı değil)? */
 export const isMockMarket = !API_URL;
 export { storageAvailable };

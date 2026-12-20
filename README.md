@@ -27,7 +27,7 @@ EXPO_PUBLIC_API_URL=http://<bilgisayar-ip>:8000 npx expo start   # backend'e ba�
 |---|---|---|
 | 1 | Veri katmanı: hisse listeleri, fiyatlar, yıllık finansallar, kurlar, plan/özellik sistemi | ✅ |
 | 2a | Hesaplama motoru: çarpanlar (F/K, PD/DD, FD/FAVÖK, temettü verimi, dağıtım oranı, ÖK kârlılığı…), geçmiş çarpanlar | ✅ |
-| 2b | Adil değer, sağlık skoru, otomatik ipuçları | ⏳ |
+| 2b | Model değeri (adil değer), finansal sağlık skoru, güçlü/zayıf yön özetleri | ✅ |
 | 3 | Arayüz: hisse sayfası, tarayıcı, izleme listesi, yönetici paneli | ⏳ |
 | 4 | Yapay zekâ asistanı (Claude) | ⏳ |
 | 5 | Giriş sistemi, ödeme | ⏳ |
@@ -87,6 +87,43 @@ etiketler; kurallar ve elle düzeltme listesi `backend/app/data/currency.py` iç
 
 **Enflasyon muhasebesi:** BIST şirketleri 2023'ten itibaren TMS 29'a göre raporlar; nominal TL
 rakamlar yıllar arasında doğrudan karşılaştırılamaz. Karşılaştırmalarda USD karşılığı kullanılmalı.
+
+## Model değeri ve sağlık skoru
+
+`GET /api/securities/{sembol}/fair-value` ve `/health` — kod: `backend/app/analysis.py`.
+Komut satırı: `python -m app.cli analysis THYAO,KO`.
+
+![Sağlık skoru ve model değeri](docs/screenshots/adil-deger-saglik.png)
+
+**Model değeri** (plan özelliği `fair_value`): geçerli modellerin **medyanı**, model aralığı ve
+fiyatla fark. Her model formül, girdi, varsayım ve durumla döner.
+
+| Model | Ne zaman uygulanır | Not |
+|---|---|---|
+| İndirgenmiş nakit akışı (USD) | ABD hisseleri; son 2–3 yılın serbest nakit akışı pozitifse | Büyüme 5 yıllık satış büyümesinden (%0–15), 10 yılda %2,5'e iner. İskonto ±1 puan duyarlılığı verilir |
+| Geçmiş F/K medyanı | En az 3 yıl geçmiş F/K varsa | Son net kâr × medyan F/K |
+| Geçmiş PD/DD medyanı | En az 3 yıl geçmiş PD/DD varsa | Son özkaynak × medyan PD/DD |
+| Temettü indirgeme (USD) | Son 4 yılın ≥3'ünde temettü ve dağıtım oranı ≥ %35 | Büyüme = ÖK kârlılığı × (1 − dağıtım), en çok %4 |
+
+- Özkaynak maliyeti = ABD 10 yıllık tahvil faizi (Yahoo ^TNX, günlük) + %5 hisse risk primi
+  (beta 1) + BIST için %4 Türkiye ülke risk primi. Hepsi girdide ve varsayımlarda görünür.
+- DCF; banka, finans, holding ve **BIST** şirketlerinde uygulanmaz (UFRS 16 kira ödemeleri
+  finansmanda olduğundan serbest nakit akışı yüksek görünür; TMS 29 ayrıca bozar).
+- Fiyatın 0,2 katından düşük veya 5 katından yüksek model sonucu **uç değer** sayılır, sonuca
+  katılmaz ve nedeni yazılır. Modeller arası fark 2 katı aşarsa belirsizlik notu eklenir.
+- Dil kuralı: "ucuz/pahalı", "hedef fiyat", "potansiyel" denmez; uyum denetimi
+  (`packages/core/src/compliance`) bu ifadeleri yakalar. Model değeri paylaşılan karta konmaz.
+
+**Finansal sağlık skoru** (`health_score`): 4 kategori, en çok 12 kontrol. Her kontrol eşikler
+arasında doğrusal 0–100 puan alır (eşik metni yanında yazar); kategori ağırlıkları kârlılık %30,
+büyüme %20, bilanço %25, nakit akışı %25. Sonuç 1–5 ölçeğinde: Zayıf · Orta altı · Orta · İyi ·
+Güçlü; bir önceki yılla değişim gösterilir. Büyüme USD bazındadır. Bankalarda borç ve nakit akışı
+kontrolleri uygulanmaz ve eşikler bankaya göredir; holdinglerde borç/nakit akışı kontrolleri
+uygulanmaz. En az 5 kontrol ve 2 kategori yoksa skor verilmez. Güçlü/zayıf yön özetleri
+`pro_tips` özelliğine bağlıdır.
+
+Test ortamında uygulamanın planı `EXPO_PUBLIC_USER_ID` ile seçilir (backend kullanıcısının
+kimliği; `X-User-Id` başlığı olarak gönderilir). Tanımsızsa Ücretsiz plan uygulanır.
 
 ## Planlar ve özellikler
 

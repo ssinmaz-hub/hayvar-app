@@ -22,6 +22,7 @@
  */
 import type { CorporateEvent, CpiSeries, FxSnapshot, ISODate, NewsItem, PricePoint, Quote } from '../types';
 import type { Valuation } from '../valuation';
+import type { FairValue, Health } from '../analysis';
 
 export interface MarketDataProvider {
   readonly name: string;
@@ -59,6 +60,10 @@ export interface FundamentalsProvider {
   readonly name: string;
   /** Hisse çarpanları; veri yoksa (ETF, fon, altın) null. Plan kapalıysa FeatureLockedError. */
   getValuation(instrumentId: string): Promise<Valuation | null>;
+  /** Adil değer modelleri; plan kapalıysa FeatureLockedError("fair_value"). */
+  getFairValue(instrumentId: string): Promise<FairValue | null>;
+  /** Finansal sağlık skoru; plan kapalıysa FeatureLockedError("health_score"). */
+  getHealth(instrumentId: string): Promise<Health | null>;
 }
 
 export interface Providers {

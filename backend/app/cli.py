@@ -7,6 +7,7 @@
   python -m app.cli fx                           # kurları yenile
   python -m app.cli report                       # yüklenen verinin özeti
   python -m app.cli valuation THYAO,AAPL         # çarpanlar ve nasıl hesaplandıkları
+  python -m app.cli analysis THYAO,AAPL          # adil değer modelleri ve sağlık skoru
 """
 import argparse
 
@@ -15,6 +16,7 @@ from sqlalchemy import func, select
 from .data.universe import BIST_START
 from .db import SessionLocal, init_db
 from .ingest import fx_table, load_fx, load_symbols, load_us_universe
+from .analysis import fair_value, health, risk_free
 from .valuation import compute, load_inputs
 from .models import FinancialFact, PriceBar, Security
 from .plans import seed_plans
@@ -61,6 +63,35 @@ def valuation(s, symbols: list[str]) -> None:
             print(f"  ! {n}")
 
 
+def analysis(s, symbols: list[str]) -> None:
+    fx = fx_table(s)
+    for sym in symbols:
+        sec = s.scalars(select(Security).where(Security.symbol == sym)).one_or_none()
+        inp = load_inputs(s, sec, fx) if sec else None
+        if inp is None:
+            print(f"{sym}: veri yok")
+            continue
+        rf, src = risk_free(s, inp.price_day)
+        fv, h = fair_value(inp, rf, src), health(inp)
+        pc = inp.price_currency
+        print(f"\n{sym} · fiyat {inp.price:.2f} {pc} ({inp.price_day})")
+        for a in fv["assumptions"]:
+            print(f"  · {a}")
+        for m in fv["models"]:
+            v = "–" if m["value"] is None else f"{m['value']:.2f}"
+            print(f"  {m['label']:28} {v:>10}  {m['status']:14} {m['note'] or ''}")
+        if fv["fair_value"] is not None:
+            print(f"  = model değeri {fv['fair_value']:.2f} {pc} (aralık {fv['low']:.2f}–{fv['high']:.2f}, "
+                  f"fiyata göre {fv['difference'] * 100:+.0f}%)")
+        if h.get("status") == "ok":
+            print(f"  Sağlık {h['rating']:.2f}/5 {h['label']} (FY{h['fiscal_year']}, {h['checks_used']} kontrol)")
+            for c in h["categories"]:
+                sc = "–" if c["score"] is None else f"{c['score']:.0f}"
+                print(f"    {c['label']:16} {sc:>4}  " + ", ".join(f"{x['label']} {x['text']}" for x in c["checks"]))
+        for n in fv["notes"] + h.get("notes", []):
+            print(f"  ! {n}")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="app.cli")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -74,6 +105,8 @@ def main() -> None:
     sub.add_parser("report")
     vp = sub.add_parser("valuation")
     vp.add_argument("symbols")
+    ap = sub.add_parser("analysis")
+    ap.add_argument("symbols")
     a = p.parse_args()
 
     init_db()
@@ -92,6 +125,8 @@ def main() -> None:
             report(s)
         elif a.cmd == "valuation":
             valuation(s, _split(a.symbols))
+        elif a.cmd == "analysis":
+            analysis(s, _split(a.symbols))
 
 
 if __name__ == "__main__":

@@ -40,7 +40,8 @@ kullanır. Sunucu tarafında TS gerekirse (ör. alarm zamanlayıcısı) aynı pa
 ## Sonraki adımlar (öneri sırası)
 
 1. ~~İşlem girişi ve içe aktarma~~ ✅
-2. ~~Hesaplama motoru: çarpanlar~~ ✅ — sırada: adil değer ve finansal sağlık skoru (aynı motorun üstüne).
+2. ~~Hesaplama motoru: çarpanlar, model değeri, finansal sağlık skoru~~ ✅ — açık konular: çeyreklik/son 12 ay
+   finansallar, sektör karşılaştırması, BIST için TL bazlı nakit akışı modeli, alarm: model değerine yaklaşma.
 3. **KAP ve TEFAS bağlantısı**: ağ izni ve kullanım şartları kontrolü gerekli.
 4. **TCMB EVDS**: resmî kur, TÜFE, politika faizi (API anahtarı gerekir).
 5. **Alarm zamanlayıcısı + push bildirimi** (expo-notifications).

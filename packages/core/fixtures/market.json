@@ -1,5 +1,5 @@
 {
-  "_note": "ÖRNEK VERİ. Gösterim amaçlıdır. valuations: backend değerleme motorunun 2026-12-18 tarihli gerçek çıktısıdır (fiyat ve finansallar değişir).",
+  "_note": "ÖRNEK VERİ. Gösterim amaçlıdır. valuations, fairValues, health: backend değerleme ve analiz motorlarının 2026-12-18 tarihli gerçek çıktısıdır (fiyat ve finansallar değişir).",
   "quotes": [
     {
       "instrumentId": "BIST:THYAO",
@@ -1495,6 +1495,1291 @@
       ],
       "name": "BIM Birlesik Magazalar A.S.",
       "market": "BIST"
+    }
+  },
+  "fairValues": {
+    "BIST:THYAO": {
+      "symbol": "THYAO",
+      "price": 337.75,
+      "price_day": "2026-12-18",
+      "price_currency": "TRY",
+      "fiscal_year": 2025,
+      "fair_value": 416.930985,
+      "low": 334.726821,
+      "high": 499.135148,
+      "difference": 0.234437,
+      "models": [
+        {
+          "key": "dcf",
+          "label": "İndirgenmiş nakit akışı",
+          "value": null,
+          "status": "not_meaningful",
+          "formula": "Değer = Σ (SNAₜ / (1+r)ᵗ) + uç değer; SNA son 3 yıl ortalaması, büyüme 10 yılda uzun vadeye iner",
+          "inputs": [
+            {
+              "label": "Serbest nakit akışı",
+              "value": 2281000000.0,
+              "unit": "USD",
+              "period": "2025",
+              "source": null
+            },
+            {
+              "label": "Serbest nakit akışı",
+              "value": 3202000000.0,
+              "unit": "USD",
+              "period": "2024",
+              "source": null
+            },
+            {
+              "label": "Serbest nakit akışı",
+              "value": 3942000000.0,
+              "unit": "USD",
+              "period": "2023",
+              "source": null
+            },
+            {
+              "label": "Satış büyümesi (3 yıl, USD)",
+              "value": 0.131164,
+              "unit": "oran",
+              "period": null,
+              "source": null
+            },
+            {
+              "label": "Başlangıç büyümesi (0–15% aralığına sınırlı)",
+              "value": 0.131164,
+              "unit": "oran",
+              "period": null,
+              "source": null
+            },
+            {
+              "label": "ABD 10 yıllık tahvil faizi",
+              "value": 0.04979,
+              "unit": "oran",
+              "period": null,
+              "source": "ABD 10 yıllık tahvil faizi, 2026-12-18 (Yahoo ^TNX)"
+            },
+            {
+              "label": "Hisse senedi risk primi (beta 1)",
+              "value": 0.05,
+              "unit": "oran",
+              "period": null,
+              "source": "varsayım"
+            },
+            {
+              "label": "Türkiye ülke risk primi",
+              "value": 0.04,
+              "unit": "oran",
+              "period": null,
+              "source": "varsayım"
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 1373278203.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            }
+          ],
+          "assumptions": [],
+          "note": "BIST şirketlerinde uygulanmadı: UFRS 16 kapsamında kira ödemeleri finansman nakit akışında yer aldığından serbest nakit akışı olduğundan yüksek görünür; TMS 29 düzeltmeleri de karşılaştırmayı bozar."
+        },
+        {
+          "key": "pe_history",
+          "label": "Geçmiş F/K medyanı",
+          "value": 334.726821,
+          "status": "ok",
+          "formula": "Değer = geçmiş F/K medyanı × net kâr / hisse adedi",
+          "inputs": [
+            {
+              "label": "Geçmiş F/K medyanı",
+              "value": 3.072828,
+              "unit": "x",
+              "period": "4 yıl",
+              "source": null
+            },
+            {
+              "label": "Net kâr",
+              "value": 2910000000.0,
+              "unit": "USD",
+              "period": "2025",
+              "source": null
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 1373278203.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            },
+            {
+              "label": "TRY→USD kur",
+              "value": 0.019453,
+              "unit": "kur",
+              "period": "2026-12-18",
+              "source": null
+            }
+          ],
+          "assumptions": [],
+          "note": "Şirketin kendi geçmişine göre; sektör karşılaştırması değildir. BIST'te geçmiş ~4 yıl ve TMS 29 nedeniyle yaklaşık."
+        },
+        {
+          "key": "pb_history",
+          "label": "Geçmiş PD/DD medyanı",
+          "value": 499.135148,
+          "status": "ok",
+          "formula": "Değer = geçmiş PD/DD medyanı × özkaynak / hisse adedi",
+          "inputs": [
+            {
+              "label": "Geçmiş PD/DD medyanı",
+              "value": 0.625655,
+              "unit": "x",
+              "period": "4 yıl",
+              "source": null
+            },
+            {
+              "label": "Özkaynak",
+              "value": 21312000000.0,
+              "unit": "USD",
+              "period": "2025",
+              "source": null
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 1373278203.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            },
+            {
+              "label": "TRY→USD kur",
+              "value": 0.019453,
+              "unit": "kur",
+              "period": "2026-12-18",
+              "source": null
+            }
+          ],
+          "assumptions": [],
+          "note": "Şirketin kendi geçmişine göre; sektör karşılaştırması değildir. BIST'te geçmiş ~4 yıl ve TMS 29 nedeniyle yaklaşık."
+        },
+        {
+          "key": "ddm",
+          "label": "Temettü indirgeme",
+          "value": null,
+          "status": "not_meaningful",
+          "formula": "Değer = gelecek yıl temettüsü / (özkaynak maliyeti − temettü büyümesi)",
+          "inputs": [
+            {
+              "label": "Son 12 ay hisse başı temettü",
+              "value": 0,
+              "unit": "TRY",
+              "period": null,
+              "source": "Yahoo Finance"
+            },
+            {
+              "label": "Temettü ödenen yıl (son 4)",
+              "value": 1,
+              "unit": "adet",
+              "period": null,
+              "source": null
+            },
+            {
+              "label": "Temettü büyümesi = ÖK kârlılığı × (1 − dağıtım oranı), en çok %4",
+              "value": 0.04,
+              "unit": "oran",
+              "period": null,
+              "source": null
+            },
+            {
+              "label": "ABD 10 yıllık tahvil faizi",
+              "value": 0.04979,
+              "unit": "oran",
+              "period": null,
+              "source": "ABD 10 yıllık tahvil faizi, 2026-12-18 (Yahoo ^TNX)"
+            },
+            {
+              "label": "Hisse senedi risk primi (beta 1)",
+              "value": 0.05,
+              "unit": "oran",
+              "period": null,
+              "source": "varsayım"
+            },
+            {
+              "label": "Türkiye ülke risk primi",
+              "value": 0.04,
+              "unit": "oran",
+              "period": null,
+              "source": "varsayım"
+            },
+            {
+              "label": "Dağıtım oranı",
+              "value": 0.065109,
+              "unit": "oran",
+              "period": null,
+              "source": null
+            }
+          ],
+          "assumptions": [],
+          "note": "Son 4 yılın en az 3'ünde temettü ödeyen ve kârının en az %35'ini dağıtan şirketlere uygulanır; düşük dağıtımlı şirketlerde değeri olduğundan düşük gösterir."
+        }
+      ],
+      "notes": [
+        "Model değeri geçmiş veriye ve varsayımlara dayanır; al/sat önerisi veya fiyat tahmini değildir."
+      ],
+      "assumptions": [
+        "Özkaynak maliyeti %14,0 = ABD 10 yıllık tahvil faizi %5,0 + hisse senedi risk primi (beta 1) %5,0 + Türkiye ülke risk primi %4,0",
+        "Uzun vade büyüme %2,5 (USD)"
+      ],
+      "models_used": 2
+    },
+    "BIST:ASELS": {
+      "symbol": "ASELS",
+      "price": 354.25,
+      "price_day": "2026-12-18",
+      "price_currency": "TRY",
+      "fiscal_year": 2025,
+      "fair_value": 139.002236,
+      "low": 98.163295,
+      "high": 179.841178,
+      "difference": -0.607615,
+      "models": [
+        {
+          "key": "dcf",
+          "label": "İndirgenmiş nakit akışı",
+          "value": null,
+          "status": "not_meaningful",
+          "formula": "Değer = Σ (SNAₜ / (1+r)ᵗ) + uç değer; SNA son 3 yıl ortalaması, büyüme 10 yılda uzun vadeye iner",
+          "inputs": [
+            {
+              "label": "Serbest nakit akışı",
+              "value": 271518987.836128,
+              "unit": "USD",
+              "period": "2025",
+              "source": null
+            },
+            {
+              "label": "Serbest nakit akışı",
+              "value": 4725273.81229,
+              "unit": "USD",
+              "period": "2024",
+              "source": null
+            },
+            {
+              "label": "Serbest nakit akışı",
+              "value": -248035136.933775,
+              "unit": "USD",
+              "period": "2023",
+              "source": null
+            },
+            {
+              "label": "Satış büyümesi (3 yıl, USD)",
+              "value": 0.040426,
+              "unit": "oran",
+              "period": null,
+              "source": null
+            },
+            {
+              "label": "Başlangıç büyümesi (0–15% aralığına sınırlı)",
+              "value": 0.040426,
+              "unit": "oran",
+              "period": null,
+              "source": null
+            },
+            {
+              "label": "ABD 10 yıllık tahvil faizi",
+              "value": 0.04979,
+              "unit": "oran",
+              "period": null,
+              "source": "ABD 10 yıllık tahvil faizi, 2026-12-18 (Yahoo ^TNX)"
+            },
+            {
+              "label": "Hisse senedi risk primi (beta 1)",
+              "value": 0.05,
+              "unit": "oran",
+              "period": null,
+              "source": "varsayım"
+            },
+            {
+              "label": "Türkiye ülke risk primi",
+              "value": 0.04,
+              "unit": "oran",
+              "period": null,
+              "source": "varsayım"
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 4560000000.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            }
+          ],
+          "assumptions": [],
+          "note": "BIST şirketlerinde uygulanmadı: UFRS 16 kapsamında kira ödemeleri finansman nakit akışında yer aldığından serbest nakit akışı olduğundan yüksek görünür; TMS 29 düzeltmeleri de karşılaştırmayı bozar."
+        },
+        {
+          "key": "pe_history",
+          "label": "Geçmiş F/K medyanı",
+          "value": 179.841178,
+          "status": "ok",
+          "formula": "Değer = geçmiş F/K medyanı × net kâr / hisse adedi",
+          "inputs": [
+            {
+              "label": "Geçmiş F/K medyanı",
+              "value": 27.381936,
+              "unit": "x",
+              "period": "4 yıl",
+              "source": null
+            },
+            {
+              "label": "Net kâr",
+              "value": 29949517000.0,
+              "unit": "TRY",
+              "period": "2025",
+              "source": null
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 4560000000.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            }
+          ],
+          "assumptions": [],
+          "note": "Şirketin kendi geçmişine göre; sektör karşılaştırması değildir. BIST'te geçmiş ~4 yıl ve TMS 29 nedeniyle yaklaşık."
+        },
+        {
+          "key": "pb_history",
+          "label": "Geçmiş PD/DD medyanı",
+          "value": 98.163295,
+          "status": "ok",
+          "formula": "Değer = geçmiş PD/DD medyanı × özkaynak / hisse adedi",
+          "inputs": [
+            {
+              "label": "Geçmiş PD/DD medyanı",
+              "value": 1.787422,
+              "unit": "x",
+              "period": "4 yıl",
+              "source": null
+            },
+            {
+              "label": "Özkaynak",
+              "value": 250430356000.0,
+              "unit": "TRY",
+              "period": "2025",
+              "source": null
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 4560000000.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            }
+          ],
+          "assumptions": [],
+          "note": "Şirketin kendi geçmişine göre; sektör karşılaştırması değildir. BIST'te geçmiş ~4 yıl ve TMS 29 nedeniyle yaklaşık."
+        },
+        {
+          "key": "ddm",
+          "label": "Temettü indirgeme",
+          "value": null,
+          "status": "not_meaningful",
+          "formula": "Değer = gelecek yıl temettüsü / (özkaynak maliyeti − temettü büyümesi)",
+          "inputs": [
+            {
+              "label": "Son 12 ay hisse başı temettü",
+              "value": 0.427632,
+              "unit": "TRY",
+              "period": null,
+              "source": "Yahoo Finance"
+            },
+            {
+              "label": "Temettü ödenen yıl (son 4)",
+              "value": 4,
+              "unit": "adet",
+              "period": null,
+              "source": null
+            },
+            {
+              "label": "Temettü büyümesi = ÖK kârlılığı × (1 − dağıtım oranı), en çok %4",
+              "value": 0.04,
+              "unit": "oran",
+              "period": null,
+              "source": null
+            },
+            {
+              "label": "ABD 10 yıllık tahvil faizi",
+              "value": 0.04979,
+              "unit": "oran",
+              "period": null,
+              "source": "ABD 10 yıllık tahvil faizi, 2026-12-18 (Yahoo ^TNX)"
+            },
+            {
+              "label": "Hisse senedi risk primi (beta 1)",
+              "value": 0.05,
+              "unit": "oran",
+              "period": null,
+              "source": "varsayım"
+            },
+            {
+              "label": "Türkiye ülke risk primi",
+              "value": 0.04,
+              "unit": "oran",
+              "period": null,
+              "source": "varsayım"
+            },
+            {
+              "label": "Dağıtım oranı",
+              "value": 0.0,
+              "unit": "oran",
+              "period": null,
+              "source": null
+            }
+          ],
+          "assumptions": [],
+          "note": "Son 4 yılın en az 3'ünde temettü ödeyen ve kârının en az %35'ini dağıtan şirketlere uygulanır; düşük dağıtımlı şirketlerde değeri olduğundan düşük gösterir."
+        }
+      ],
+      "notes": [
+        "Model değeri geçmiş veriye ve varsayımlara dayanır; al/sat önerisi veya fiyat tahmini değildir."
+      ],
+      "assumptions": [
+        "Özkaynak maliyeti %14,0 = ABD 10 yıllık tahvil faizi %5,0 + hisse senedi risk primi (beta 1) %5,0 + Türkiye ülke risk primi %4,0",
+        "Uzun vade büyüme %2,5 (USD)"
+      ],
+      "models_used": 2
+    },
+    "BIST:BIMAS": {
+      "symbol": "BIMAS",
+      "price": 390.5,
+      "price_day": "2026-12-18",
+      "price_currency": "TRY",
+      "fiscal_year": 2025,
+      "fair_value": 212.291702,
+      "low": 164.823867,
+      "high": 259.759538,
+      "difference": -0.456359,
+      "models": [
+        {
+          "key": "dcf",
+          "label": "İndirgenmiş nakit akışı",
+          "value": null,
+          "status": "not_meaningful",
+          "formula": "Değer = Σ (SNAₜ / (1+r)ᵗ) + uç değer; SNA son 3 yıl ortalaması, büyüme 10 yılda uzun vadeye iner",
+          "inputs": [
+            {
+              "label": "Serbest nakit akışı",
+              "value": 496324171.450717,
+              "unit": "USD",
+              "period": "2025",
+              "source": null
+            },
+            {
+              "label": "Serbest nakit akışı",
+              "value": 508526663.060634,
+              "unit": "USD",
+              "period": "2024",
+              "source": null
+            },
+            {
+              "label": "Serbest nakit akışı",
+              "value": 634987434.148758,
+              "unit": "USD",
+              "period": "2023",
+              "source": null
+            },
+            {
+              "label": "Satış büyümesi (3 yıl, USD)",
+              "value": 0.025205,
+              "unit": "oran",
+              "period": null,
+              "source": null
+            },
+            {
+              "label": "Başlangıç büyümesi (0–15% aralığına sınırlı)",
+              "value": 0.025205,
+              "unit": "oran",
+              "period": null,
+              "source": null
+            },
+            {
+              "label": "ABD 10 yıllık tahvil faizi",
+              "value": 0.04979,
+              "unit": "oran",
+              "period": null,
+              "source": "ABD 10 yıllık tahvil faizi, 2026-12-18 (Yahoo ^TNX)"
+            },
+            {
+              "label": "Hisse senedi risk primi (beta 1)",
+              "value": 0.05,
+              "unit": "oran",
+              "period": null,
+              "source": "varsayım"
+            },
+            {
+              "label": "Türkiye ülke risk primi",
+              "value": 0.04,
+              "unit": "oran",
+              "period": null,
+              "source": "varsayım"
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 1185780000.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            }
+          ],
+          "assumptions": [],
+          "note": "BIST şirketlerinde uygulanmadı: UFRS 16 kapsamında kira ödemeleri finansman nakit akışında yer aldığından serbest nakit akışı olduğundan yüksek görünür; TMS 29 düzeltmeleri de karşılaştırmayı bozar."
+        },
+        {
+          "key": "pe_history",
+          "label": "Geçmiş F/K medyanı",
+          "value": 164.823867,
+          "status": "ok",
+          "formula": "Değer = geçmiş F/K medyanı × net kâr / hisse adedi",
+          "inputs": [
+            {
+              "label": "Geçmiş F/K medyanı",
+              "value": 10.48968,
+              "unit": "x",
+              "period": "4 yıl",
+              "source": null
+            },
+            {
+              "label": "Net kâr",
+              "value": 18632108000.0,
+              "unit": "TRY",
+              "period": "2025",
+              "source": null
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 1185780000.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            }
+          ],
+          "assumptions": [],
+          "note": "Şirketin kendi geçmişine göre; sektör karşılaştırması değildir. BIST'te geçmiş ~4 yıl ve TMS 29 nedeniyle yaklaşık."
+        },
+        {
+          "key": "pb_history",
+          "label": "Geçmiş PD/DD medyanı",
+          "value": 259.759538,
+          "status": "ok",
+          "formula": "Değer = geçmiş PD/DD medyanı × özkaynak / hisse adedi",
+          "inputs": [
+            {
+              "label": "Geçmiş PD/DD medyanı",
+              "value": 1.860183,
+              "unit": "x",
+              "period": "4 yıl",
+              "source": null
+            },
+            {
+              "label": "Özkaynak",
+              "value": 165584579000.0,
+              "unit": "TRY",
+              "period": "2025",
+              "source": null
+            },
+            {
+              "label": "Hisse adedi",
+              "value": 1185780000.0,
+              "unit": "adet",
+              "period": null,
+              "source": "güncel dolaşımdaki adet"
+            }
+          ],
+          "assumptions": [],
+          "note": "Şirketin kendi geçmişine göre; sektör karşılaştırması değildir. BIST'te geçmiş ~4 yıl ve TMS 29 nedeniyle yaklaşık."
+        },
+        {
+          "key": "ddm",
+          "label": "Temettü indirgeme",
+          "value": null,
+          "status": "not_meaningful",
+          "formula": "Değer = gelecek yıl temettüsü / (özkaynak maliyeti − temettü büyümesi)",
+          "inputs": [
+            {
+              "label": "Son 12 ay hisse başı temettü",
+              "value": 7.0,
+              "unit": "TRY",
+              "period": null,
+              "source": "Yahoo Finance"
+            },
+            {
+              "label": "Temettü ödenen yıl (son 4)",
+              "value": 4,
+              "unit": "adet",
+              "period": null,
+              "source": null
+            },
+            {
+              "label": "Temettü büyümesi = ÖK kârlılığı × (1 − dağıtım oranı), en çok %4",
+              "value": 0.04,
+              "unit": "oran",
+              "period": null,
+              "source": null
+            },
+            {
+              "label": "ABD 10 yıllık tahvil faizi",
+              "value": 0.04979,
+              "unit": "oran",
+              "period": null,
+              "source": "ABD 10 yıllık tahvil faizi, 2026-12-18 (Yahoo ^TNX)"
+            },
+            {
+              "label": "Hisse senedi risk primi (beta 1)",
+              "value": 0.05,
+              "unit": "oran",
+              "period": null,
+              "source": "varsayım"
+            },
+            {
+              "label": "Türkiye ülke risk primi",
+              "value": 0.04,
+              "unit": "oran",
+              "period": null,
+              "source": "varsayım"
+            },
+            {
+              "label": "Dağıtım oranı",
+              "value": 0.333884,
+              "unit": "oran",
+              "period": null,
+              "source": null
+            }
+          ],
+          "assumptions": [],
+          "note": "Son 4 yılın en az 3'ünde temettü ödeyen ve kârının en az %35'ini dağıtan şirketlere uygulanır; düşük dağıtımlı şirketlerde değeri olduğundan düşük gösterir."
+        }
+      ],
+      "notes": [
+        "Model değeri geçmiş veriye ve varsayımlara dayanır; al/sat önerisi veya fiyat tahmini değildir."
+      ],
+      "assumptions": [
+        "Özkaynak maliyeti %14,0 = ABD 10 yıllık tahvil faizi %5,0 + hisse senedi risk primi (beta 1) %5,0 + Türkiye ülke risk primi %4,0",
+        "Uzun vade büyüme %2,5 (USD)"
+      ],
+      "models_used": 2
+    }
+  },
+  "health": {
+    "BIST:THYAO": {
+      "symbol": "THYAO",
+      "fiscal_year": 2025,
+      "categories": [
+        {
+          "key": "profitability",
+          "label": "Kârlılık",
+          "weight": 0.3,
+          "score": 52.450126,
+          "checks": [
+            {
+              "key": "net_margin",
+              "label": "Net kâr marjı",
+              "category": "profitability",
+              "unit": "%",
+              "value": 0.120767,
+              "score": 60.383466,
+              "rule": "%0,0 ve altı 0 puan, %20,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%12,1"
+            },
+            {
+              "key": "roe",
+              "label": "Özkaynak kârlılığı",
+              "category": "profitability",
+              "unit": "%",
+              "value": 0.143272,
+              "score": 71.636059,
+              "rule": "%0,0 ve altı 0 puan, %20,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%14,3"
+            },
+            {
+              "key": "roa",
+              "label": "Aktif kârlılığı",
+              "category": "profitability",
+              "unit": "%",
+              "value": 0.062442,
+              "score": 62.442332,
+              "rule": "%0,0 ve altı 0 puan, %10,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%6,2"
+            },
+            {
+              "key": "gross_margin",
+              "label": "Brüt kâr marjı",
+              "category": "profitability",
+              "unit": "%",
+              "value": 0.161355,
+              "score": 15.338645,
+              "rule": "%10,0 ve altı 0 puan, %50,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%16,1"
+            }
+          ]
+        },
+        {
+          "key": "growth",
+          "label": "Büyüme",
+          "weight": 0.2,
+          "score": 74.632601,
+          "checks": [
+            {
+              "key": "revenue_growth",
+              "label": "Satış büyümesi (3 yıl, USD)",
+              "category": "growth",
+              "unit": "%",
+              "value": 0.131164,
+              "score": 90.581911,
+              "rule": "-%5,0 ve altı 0 puan, %15,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%13,1"
+            },
+            {
+              "key": "earnings_growth",
+              "label": "Net kâr büyümesi (3 yıl, USD)",
+              "category": "growth",
+              "unit": "%",
+              "value": 0.046708,
+              "score": 58.68329,
+              "rule": "-%10,0 ve altı 0 puan, %15,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%4,7"
+            }
+          ]
+        },
+        {
+          "key": "balance",
+          "label": "Bilanço ve borç",
+          "weight": 0.25,
+          "score": 62.615333,
+          "checks": [
+            {
+              "key": "equity_ratio",
+              "label": "Özkaynak / aktif",
+              "category": "balance",
+              "unit": "%",
+              "value": 0.45731,
+              "score": 89.327404,
+              "rule": "%10,0 ve altı 0 puan, %50,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%45,7"
+            },
+            {
+              "key": "net_debt_ebitda",
+              "label": "Net borç / FAVÖK",
+              "category": "balance",
+              "unit": "x",
+              "value": 2.56387,
+              "score": 35.903262,
+              "rule": "4,0x ve üstü 0 puan, 0,0x ve altı 100 puan",
+              "better": "düşük",
+              "note": null,
+              "text": "2,6x"
+            }
+          ]
+        },
+        {
+          "key": "cash",
+          "label": "Nakit akışı",
+          "weight": 0.25,
+          "score": 87.702892,
+          "checks": [
+            {
+              "key": "fcf_margin",
+              "label": "Serbest nakit akışı marjı",
+              "category": "cash",
+              "unit": "%",
+              "value": 0.094663,
+              "score": 63.108676,
+              "rule": "%0,0 ve altı 0 puan, %15,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%9,5"
+            },
+            {
+              "key": "fcf_consistency",
+              "label": "Pozitif serbest nakit akışı (son 3 yıl)",
+              "category": "cash",
+              "unit": "n",
+              "value": 3,
+              "score": 100.0,
+              "rule": "0 ve altı 0 puan, 3 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": "3/3 yıl pozitif",
+              "text": "3/3"
+            },
+            {
+              "key": "earnings_quality",
+              "label": "Nakit dönüşümü (işletme nakit akışı / net kâr)",
+              "category": "cash",
+              "unit": "x",
+              "value": 1.478351,
+              "score": 100.0,
+              "rule": "0,5x ve altı 0 puan, 1,2x ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "1,5x"
+            }
+          ]
+        }
+      ],
+      "checks_used": 11,
+      "score": 68.241114,
+      "rating": 3.729645,
+      "label": "İyi",
+      "status": "ok",
+      "previous": {
+        "fiscal_year": 2024,
+        "rating": 4.402751,
+        "change": -0.673107
+      },
+      "notes": [
+        "Büyüme USD bazında ölçülür (TL enflasyonu ve TMS 29 nedeniyle).",
+        "Skor, son yıllık rapordaki finansalların eşiklere göre özetidir; yatırım önerisi değildir."
+      ],
+      "highlights": [
+        {
+          "kind": "strength",
+          "text": "Pozitif serbest nakit akışı (son 3 yıl) 3/3 (0 ve altı 0 puan, 3 ve üstü 100 puan)"
+        },
+        {
+          "kind": "strength",
+          "text": "Nakit dönüşümü (işletme nakit akışı / net kâr) 1,5x (0,5x ve altı 0 puan, 1,2x ve üstü 100 puan)"
+        },
+        {
+          "kind": "strength",
+          "text": "Satış büyümesi (3 yıl, USD) %13,1 (-%5,0 ve altı 0 puan, %15,0 ve üstü 100 puan)"
+        },
+        {
+          "kind": "weakness",
+          "text": "Brüt kâr marjı %16,1 (%10,0 ve altı 0 puan, %50,0 ve üstü 100 puan)"
+        }
+      ]
+    },
+    "BIST:ASELS": {
+      "symbol": "ASELS",
+      "fiscal_year": 2025,
+      "categories": [
+        {
+          "key": "profitability",
+          "label": "Kârlılık",
+          "weight": 0.3,
+          "score": 68.98546,
+          "checks": [
+            {
+              "key": "net_margin",
+              "label": "Net kâr marjı",
+              "category": "profitability",
+              "unit": "%",
+              "value": 0.165976,
+              "score": 82.987967,
+              "rule": "%0,0 ve altı 0 puan, %20,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%16,6"
+            },
+            {
+              "key": "roe",
+              "label": "Özkaynak kârlılığı",
+              "category": "profitability",
+              "unit": "%",
+              "value": 0.137994,
+              "score": 68.996904,
+              "rule": "%0,0 ve altı 0 puan, %20,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%13,8"
+            },
+            {
+              "key": "roa",
+              "label": "Aktif kârlılığı",
+              "category": "profitability",
+              "unit": "%",
+              "value": 0.069394,
+              "score": 69.393875,
+              "rule": "%0,0 ve altı 0 puan, %10,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%6,9"
+            },
+            {
+              "key": "gross_margin",
+              "label": "Brüt kâr marjı",
+              "category": "profitability",
+              "unit": "%",
+              "value": 0.318252,
+              "score": 54.563094,
+              "rule": "%10,0 ve altı 0 puan, %50,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%31,8"
+            }
+          ]
+        },
+        {
+          "key": "growth",
+          "label": "Büyüme",
+          "weight": 0.2,
+          "score": 72.606523,
+          "checks": [
+            {
+              "key": "revenue_growth",
+              "label": "Satış büyümesi (3 yıl, USD)",
+              "category": "growth",
+              "unit": "%",
+              "value": 0.040426,
+              "score": 45.213046,
+              "rule": "-%5,0 ve altı 0 puan, %15,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%4,0"
+            },
+            {
+              "key": "earnings_growth",
+              "label": "Net kâr büyümesi (3 yıl, USD)",
+              "category": "growth",
+              "unit": "%",
+              "value": 1.136274,
+              "score": 100.0,
+              "rule": "-%10,0 ve altı 0 puan, %15,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%113,6"
+            }
+          ]
+        },
+        {
+          "key": "balance",
+          "label": "Bilanço ve borç",
+          "weight": 0.25,
+          "score": 95.328041,
+          "checks": [
+            {
+              "key": "equity_ratio",
+              "label": "Özkaynak / aktif",
+              "category": "balance",
+              "unit": "%",
+              "value": 0.580254,
+              "score": 100.0,
+              "rule": "%10,0 ve altı 0 puan, %50,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%58,0"
+            },
+            {
+              "key": "net_debt_ebitda",
+              "label": "Net borç / FAVÖK",
+              "category": "balance",
+              "unit": "x",
+              "value": 0.373757,
+              "score": 90.656081,
+              "rule": "4,0x ve üstü 0 puan, 0,0x ve altı 100 puan",
+              "better": "düşük",
+              "note": null,
+              "text": "0,4x"
+            }
+          ]
+        },
+        {
+          "key": "cash",
+          "label": "Nakit akışı",
+          "weight": 0.25,
+          "score": 68.774118,
+          "checks": [
+            {
+              "key": "fcf_margin",
+              "label": "Serbest nakit akışı marjı",
+              "category": "cash",
+              "unit": "%",
+              "value": 0.059484,
+              "score": 39.655687,
+              "rule": "%0,0 ve altı 0 puan, %15,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%5,9"
+            },
+            {
+              "key": "fcf_consistency",
+              "label": "Pozitif serbest nakit akışı (son 3 yıl)",
+              "category": "cash",
+              "unit": "n",
+              "value": 2,
+              "score": 66.666667,
+              "rule": "0 ve altı 0 puan, 3 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": "2/3 yıl pozitif",
+              "text": "2/3"
+            },
+            {
+              "key": "earnings_quality",
+              "label": "Nakit dönüşümü (işletme nakit akışı / net kâr)",
+              "category": "cash",
+              "unit": "x",
+              "value": 1.632813,
+              "score": 100.0,
+              "rule": "0,5x ve altı 0 puan, 1,2x ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "1,6x"
+            }
+          ]
+        }
+      ],
+      "checks_used": 11,
+      "score": 76.242482,
+      "rating": 4.049699,
+      "label": "İyi",
+      "status": "ok",
+      "previous": {
+        "fiscal_year": 2024,
+        "rating": 3.733936,
+        "change": 0.315764
+      },
+      "notes": [
+        "Büyüme USD bazında ölçülür (TL enflasyonu ve TMS 29 nedeniyle).",
+        "Skor, son yıllık rapordaki finansalların eşiklere göre özetidir; yatırım önerisi değildir."
+      ],
+      "highlights": [
+        {
+          "kind": "strength",
+          "text": "Net kâr büyümesi (3 yıl, USD) %113,6 (-%10,0 ve altı 0 puan, %15,0 ve üstü 100 puan)"
+        },
+        {
+          "kind": "strength",
+          "text": "Özkaynak / aktif %58,0 (%10,0 ve altı 0 puan, %50,0 ve üstü 100 puan)"
+        },
+        {
+          "kind": "strength",
+          "text": "Nakit dönüşümü (işletme nakit akışı / net kâr) 1,6x (0,5x ve altı 0 puan, 1,2x ve üstü 100 puan)"
+        }
+      ]
+    },
+    "BIST:BIMAS": {
+      "symbol": "BIMAS",
+      "fiscal_year": 2025,
+      "categories": [
+        {
+          "key": "profitability",
+          "label": "Kârlılık",
+          "weight": 0.3,
+          "score": 37.420308,
+          "checks": [
+            {
+              "key": "net_margin",
+              "label": "Net kâr marjı",
+              "category": "profitability",
+              "unit": "%",
+              "value": 0.02584,
+              "score": 12.919898,
+              "rule": "%0,0 ve altı 0 puan, %20,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%2,6"
+            },
+            {
+              "key": "roe",
+              "label": "Özkaynak kârlılığı",
+              "category": "profitability",
+              "unit": "%",
+              "value": 0.116609,
+              "score": 58.304329,
+              "rule": "%0,0 ve altı 0 puan, %20,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%11,7"
+            },
+            {
+              "key": "roa",
+              "label": "Aktif kârlılığı",
+              "category": "profitability",
+              "unit": "%",
+              "value": 0.055109,
+              "score": 55.109354,
+              "rule": "%0,0 ve altı 0 puan, %10,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%5,5"
+            },
+            {
+              "key": "gross_margin",
+              "label": "Brüt kâr marjı",
+              "category": "profitability",
+              "unit": "%",
+              "value": 0.193391,
+              "score": 23.34765,
+              "rule": "%10,0 ve altı 0 puan, %50,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%19,3"
+            }
+          ]
+        },
+        {
+          "key": "growth",
+          "label": "Büyüme",
+          "weight": 0.2,
+          "score": 18.80116,
+          "checks": [
+            {
+              "key": "revenue_growth",
+              "label": "Satış büyümesi (3 yıl, USD)",
+              "category": "growth",
+              "unit": "%",
+              "value": 0.025205,
+              "score": 37.60232,
+              "rule": "-%5,0 ve altı 0 puan, %15,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%2,5"
+            },
+            {
+              "key": "earnings_growth",
+              "label": "Net kâr büyümesi (3 yıl, USD)",
+              "category": "growth",
+              "unit": "%",
+              "value": -0.22333,
+              "score": 0.0,
+              "rule": "-%10,0 ve altı 0 puan, %15,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "-%22,3"
+            }
+          ]
+        },
+        {
+          "key": "balance",
+          "label": "Bilanço ve borç",
+          "weight": 0.25,
+          "score": 89.781487,
+          "checks": [
+            {
+              "key": "equity_ratio",
+              "label": "Özkaynak / aktif",
+              "category": "balance",
+              "unit": "%",
+              "value": 0.48976,
+              "score": 97.439973,
+              "rule": "%10,0 ve altı 0 puan, %50,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%49,0"
+            },
+            {
+              "key": "net_debt_ebitda",
+              "label": "Net borç / FAVÖK",
+              "category": "balance",
+              "unit": "x",
+              "value": 0.71508,
+              "score": 82.123,
+              "rule": "4,0x ve üstü 0 puan, 0,0x ve altı 100 puan",
+              "better": "düşük",
+              "note": null,
+              "text": "0,7x"
+            }
+          ]
+        },
+        {
+          "key": "cash",
+          "label": "Nakit akışı",
+          "weight": 0.25,
+          "score": 72.713406,
+          "checks": [
+            {
+              "key": "fcf_margin",
+              "label": "Serbest nakit akışı marjı",
+              "category": "cash",
+              "unit": "%",
+              "value": 0.02721,
+              "score": 18.140217,
+              "rule": "%0,0 ve altı 0 puan, %15,0 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "%2,7"
+            },
+            {
+              "key": "fcf_consistency",
+              "label": "Pozitif serbest nakit akışı (son 3 yıl)",
+              "category": "cash",
+              "unit": "n",
+              "value": 3,
+              "score": 100.0,
+              "rule": "0 ve altı 0 puan, 3 ve üstü 100 puan",
+              "better": "yüksek",
+              "note": "3/3 yıl pozitif",
+              "text": "3/3"
+            },
+            {
+              "key": "earnings_quality",
+              "label": "Nakit dönüşümü (işletme nakit akışı / net kâr)",
+              "category": "cash",
+              "unit": "x",
+              "value": 2.195298,
+              "score": 100.0,
+              "rule": "0,5x ve altı 0 puan, 1,2x ve üstü 100 puan",
+              "better": "yüksek",
+              "note": null,
+              "text": "2,2x"
+            }
+          ]
+        }
+      ],
+      "checks_used": 11,
+      "score": 55.610047,
+      "rating": 3.224402,
+      "label": "Orta",
+      "status": "ok",
+      "previous": {
+        "fiscal_year": 2024,
+        "rating": 3.578378,
+        "change": -0.353976
+      },
+      "notes": [
+        "Büyüme USD bazında ölçülür (TL enflasyonu ve TMS 29 nedeniyle).",
+        "Skor, son yıllık rapordaki finansalların eşiklere göre özetidir; yatırım önerisi değildir."
+      ],
+      "highlights": [
+        {
+          "kind": "strength",
+          "text": "Pozitif serbest nakit akışı (son 3 yıl) 3/3 (0 ve altı 0 puan, 3 ve üstü 100 puan)"
+        },
+        {
+          "kind": "strength",
+          "text": "Nakit dönüşümü (işletme nakit akışı / net kâr) 2,2x (0,5x ve altı 0 puan, 1,2x ve üstü 100 puan)"
+        },
+        {
+          "kind": "strength",
+          "text": "Özkaynak / aktif %49,0 (%10,0 ve altı 0 puan, %50,0 ve üstü 100 puan)"
+        },
+        {
+          "kind": "weakness",
+          "text": "Net kâr büyümesi (3 yıl, USD) -%22,3 (-%10,0 ve altı 0 puan, %15,0 ve üstü 100 puan)"
+        },
+        {
+          "kind": "weakness",
+          "text": "Net kâr marjı %2,6 (%0,0 ve altı 0 puan, %20,0 ve üstü 100 puan)"
+        },
+        {
+          "kind": "weakness",
+          "text": "Serbest nakit akışı marjı %2,7 (%0,0 ve altı 0 puan, %15,0 ve üstü 100 puan)"
+        }
+      ]
     }
   }
 }

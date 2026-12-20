@@ -71,13 +71,16 @@ describe('alarmlar', () => {
 describe('uyum denetimi', () => {
   it('getiri vaadi ve yönlendirmeyi yakalar', () => {
     for (const bad of ['Garantili getiri fırsatı', 'Bu hisse uçacak!', 'Kesin kazanç', 'Risksiz yatırım',
-      '%40 kazandırır', 'Hemen al, kaçırma', 'Şimdi almalısınız', '10 kat kazan']) {
+      '%40 kazandırır', 'Hemen al, kaçırma', 'Şimdi almalısınız', '10 kat kazan', 'Hisse ucuz kaldı',
+      'Pahalı görünüyor', 'Hedef fiyat 500', 'Yükseliş potansiyeli %40', 'İskontolu işlem görüyor']) {
       expect(checkCopy(bad).length, bad).toBeGreaterThan(0);
     }
   });
   it('olgusal metinlere izin verir', () => {
     for (const ok of ['THYAO günlük +%2,0', 'Temettü hak kullanım 5 gün sonra', 'USD/TRY 50,0000 üstünde',
-      'Zirveden %11,1 aşağıda', 'Alış maliyetine göre getiri %12,5']) {
+      'Zirveden %11,1 aşağıda', 'Alış maliyetine göre getiri %12,5',
+      'Model değeri fiyatın %23 üzerinde', 'Modeller arasındaki fark büyük; tahminin belirsizliği yüksek.',
+      'ABD 10 yıllık tahvil faizi %5,0']) {
       expect(checkCopy(ok), ok).toEqual([]);
     }
   });

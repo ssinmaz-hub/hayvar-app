@@ -96,6 +96,16 @@ class FxRate(Base):
     rate: Mapped[float] = mapped_column(Float)
 
 
+class MacroPoint(Base):
+    """Günlük makro seri değeri. US10Y: ABD 10 yıllık tahvil faizi (yüzde, ör. 4.98)."""
+    __tablename__ = "macro_points"
+    __table_args__ = (UniqueConstraint("key", "day"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    key: Mapped[str] = mapped_column(String(16), index=True)
+    day: Mapped[date] = mapped_column(Date)
+    value: Mapped[float] = mapped_column(Float)
+
+
 # ---------------------------------------------------------------- üyelik / fiyatlandırma
 class Plan(Base):
     __tablename__ = "plans"

@@ -23,6 +23,11 @@ const RULES: { code: string; re: RegExp; message: string }[] = [
   { code: 'promise_pct2', re: /\d+\s*(kat|x)\s*(kazan|yap|getir)/iu, message: 'Kat getiri vaadi içeremez.' },
   { code: 'fomo', re: /ka[çc][ıi]rma(y[ıi]n)?|son\s*f[ıi]rsat|hemen\s*al|u[çc]acak|roket/iu, message: 'Aciliyet/heyecan yaratan ifade kullanılamaz.' },
   { code: 'directive', re: /\b(al[ıi]n[ıi]z|sat[ıi]n[ıi]z|almal[ıi]s[ıi]n[ıi]z|satmal[ıi]s[ıi]n[ıi]z|g[üu][çc]l[üu]\s*al|al\s*sinyali|sat\s*sinyali)\b/iu, message: 'Al/sat yönlendirmesi yapılamaz.' },
+  {
+    code: 'valuation_call',
+    re: /(?<![\p{L}\p{N}])(ucuz|pahal[ıi]|hedef\s*fiyat|(y[üu]kseli[şs]|getiri|art[ıi][şs])\s*potansiyel|[iİı]skontolu\s*[iİı][şs]lem|de[ğg]erinin\s*alt[ıi]nda\s*(f[ıi]rsat|al))/iu,
+    message: 'Model değeri ucuz/pahalı, hedef fiyat veya potansiyel olarak sunulamaz.',
+  },
   { code: 'rich', re: /zengin\s*ol|para\s*bas|pasif\s*gelir\s*garantisi/iu, message: 'Zenginlik vaadi içeremez.' },
 ];
 

@@ -36,7 +36,7 @@ DEFAULT_FEATURES = [
     ("multiples_history", "Geçmiş çarpanlar", "analiz", "bool", None,
      "Yıl sonu çarpanları ve geçmiş medyanı (kaç yıl: Finansal geçmiş limiti)",
      {"free": (False, None), "pro": (True, None), "pro_plus": (True, None)}),
-    ("fair_value", "Adil değer", "analiz", "bool", None, "Birden çok değerleme modelinin ortalaması",
+    ("fair_value", "Adil değer", "analiz", "bool", None, "Birden çok değerleme modelinin medyanı",
      {"free": (False, None), "pro": (True, None), "pro_plus": (True, None)}),
     ("health_score", "Finansal sağlık skoru", "analiz", "bool", None, "Kârlılık, büyüme, borç ve nakit akışı puanı",
      {"free": (False, None), "pro": (True, None), "pro_plus": (True, None)}),

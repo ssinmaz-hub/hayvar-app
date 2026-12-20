@@ -5,6 +5,7 @@
 import type { CorporateEvent, CpiSeries, FxSnapshot, ISODate, NewsItem, PricePoint, Quote } from '../types';
 import type { DisclosureProvider, FundamentalsProvider, FundProvider, FxProvider, MacroProvider, MarketDataProvider, Providers } from './index';
 import { parseValuation, type Valuation } from '../valuation';
+import { parseFairValue, parseHealth, type FairValue, type Health } from '../analysis';
 
 export interface MockData {
   quotes: Quote[];
@@ -18,6 +19,8 @@ export interface MockData {
   funds?: { code: string; name: string; kind: string; expenseRatio?: number }[];
   /** instrumentId -> backend /valuation yanıtı (snake_case) */
   valuations?: Record<string, Record<string, unknown>>;
+  fairValues?: Record<string, Record<string, unknown>>;
+  health?: Record<string, Record<string, unknown>>;
 }
 
 export function createMockProviders(d: MockData): Providers {
@@ -61,6 +64,14 @@ export function createMockProviders(d: MockData): Providers {
     async getValuation(id): Promise<Valuation | null> {
       const raw = d.valuations?.[id];
       return raw ? parseValuation(raw, 'Örnek veri') : null;
+    },
+    async getFairValue(id): Promise<FairValue | null> {
+      const raw = d.fairValues?.[id];
+      return raw ? parseFairValue(raw, 'Örnek veri') : null;
+    },
+    async getHealth(id): Promise<Health | null> {
+      const raw = d.health?.[id];
+      return raw ? parseHealth(raw, 'Örnek veri') : null;
     },
   };
   return { market, fundamentals, fx, funds, disclosures, macro };

@@ -5,6 +5,7 @@
  */
 import type { Currency, FxSnapshot, PricePoint, Quote } from '../types';
 import { parseValuation } from '../valuation';
+import { parseFairValue, parseHealth } from '../analysis';
 import { FeatureLockedError, NotConnectedError, type DisclosureProvider, type FundamentalsProvider, type FundProvider, type FxProvider, type MacroProvider, type MarketDataProvider, type Providers } from './index';
 
 export interface HayvarApiOptions {
@@ -62,18 +63,23 @@ export function createHayvarApiProviders(o: HayvarApiOptions): Providers {
     },
   };
 
+  /** Hisse analiz uçları: fon/altın/nakit için null, 404 null, 403 FeatureLockedError. */
+  async function securityGet<T>(id: string, path: string, feature: string, parse: (raw: Record<string, unknown>) => T): Promise<T | null> {
+    const [prefix] = id.split(':');
+    if (prefix !== 'BIST' && prefix !== 'US') return null;
+    const r = await f(`${o.baseUrl}/api/securities/${encodeURIComponent(toSymbol(id))}/${path}`,
+      { headers: { Accept: 'application/json', ...(o.headers?.() ?? {}) } });
+    if (r.status === 404) return null;
+    if (r.status === 403) throw new FeatureLockedError(feature);
+    if (!r.ok) throw new Error(`Hayvar API ${r.status} /${path}`);
+    return parse((await r.json()) as Record<string, unknown>);
+  }
+  const SRC = 'SEC EDGAR · Yahoo Finance (Hayvar API)';
   const fundamentals: FundamentalsProvider = {
     name: 'hayvar-api',
-    async getValuation(id) {
-      const [prefix] = id.split(':');
-      if (prefix !== 'BIST' && prefix !== 'US') return null;   // fon, altın, nakit: çarpan yok
-      const r = await f(`${o.baseUrl}/api/securities/${encodeURIComponent(toSymbol(id))}/valuation`,
-        { headers: { Accept: 'application/json', ...(o.headers?.() ?? {}) } });
-      if (r.status === 404) return null;
-      if (r.status === 403) throw new FeatureLockedError('multiples');
-      if (!r.ok) throw new Error(`Hayvar API ${r.status} /valuation`);
-      return parseValuation((await r.json()) as Record<string, unknown>, 'SEC EDGAR · Yahoo Finance (Hayvar API)');
-    },
+    getValuation: (id) => securityGet(id, 'valuation', 'multiples', (raw) => parseValuation(raw, SRC)),
+    getFairValue: (id) => securityGet(id, 'fair-value', 'fair_value', (raw) => parseFairValue(raw, SRC)),
+    getHealth: (id) => securityGet(id, 'health', 'health_score', (raw) => parseHealth(raw, SRC)),
   };
 
   const notYet = (p: string, w: string) => async () => { throw new NotConnectedError(p, w); };

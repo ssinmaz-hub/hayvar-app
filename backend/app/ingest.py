@@ -9,9 +9,10 @@ from .data import sec, yahoo
 from .data.currency import FxTable, detect_reporting_currency
 from .data.http import FetchError
 from .data.universe import us_common_stocks, yahoo_symbol
-from .models import CorporateAction, FinancialFact, FxRate, PriceBar, Security
+from .models import CorporateAction, FinancialFact, FxRate, MacroPoint, PriceBar, Security
 
 FX_PAIRS = {"USD": "TRY=X", "EUR": "EURTRY=X"}
+MACRO_SERIES = {"US10Y": "^TNX"}   # ABD 10 yıllık tahvil faizi (%): iskonto oranının risksiz bileşeni
 
 
 def log(msg: str) -> None:
@@ -25,6 +26,11 @@ def load_fx(s: Session) -> None:
         s.execute(delete(FxRate).where(FxRate.base == ccy, FxRate.quote == "TRY"))
         s.execute(insert(FxRate), [{"base": ccy, "quote": "TRY", "day": d, "rate": r} for d, r in rows])
         log(f"  kur {ccy}/TRY: {len(rows)} gün ({rows[0][0]} → {rows[-1][0]}, son {rows[-1][1]:.4f})")
+    for key, ysym in MACRO_SERIES.items():
+        rows = yahoo.fx_history(ysym)
+        s.execute(delete(MacroPoint).where(MacroPoint.key == key))
+        s.execute(insert(MacroPoint), [{"key": key, "day": d, "value": v} for d, v in rows])
+        log(f"  {key}: {len(rows)} gün, son {rows[-1][1]:.3f}")
     s.commit()
 
 

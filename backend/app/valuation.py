@@ -356,7 +356,8 @@ def load_inputs(s: Session, sec: Security, fx: FxTable) -> ValuationInputs | Non
     if sec.last_price is None or sec.last_price_date is None:
         return None
     facts: dict[int, dict[str, Fact]] = {}
-    for f in s.scalars(select(FinancialFact).where(FinancialFact.security_id == sec.id)):
+    for f in s.scalars(select(FinancialFact).where(FinancialFact.security_id == sec.id,
+                                                    ~FinancialFact.metric.startswith("q_"))):
         facts.setdefault(f.fiscal_year, {})[f.metric] = Fact(f.value, f.period_end, f.source, f.source_tag,
                                                                f.filed, f.quality_flag, f.value_usd)
     # Her yılın dönem sonu aynı olmalı: farklı dönem sonlu kalemleri (ör. mali yıl değişimi) ayıkla.

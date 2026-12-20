@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import raw from '../fixtures/dividends.json';
-import { cellTone, compactMoney, parseDividendList, sortDividendRows, trendTint } from '../src';
+import { qChange, cellTone, compactMoney, parseDividendList, sortDividendRows, trendTint } from '../src';
 
 const list = parseDividendList(raw as Record<string, unknown>);
 
@@ -39,6 +39,17 @@ describe('temettü listesi', () => {
     const c = { year: 2025, ebitda: null, netIncome: null, toneNominal: 0.5, toneUsd: -0.5 };
     expect(cellTone(c, 'usd')).toBe(-0.5);
     expect(cellTone(c, 'nominal')).toBe(0.5);
+  });
+
+  it('çeyrekler: 4 çeyrek, açıklanmayan boş, 9 ay karşılaştırması', () => {
+    const r = list.rows.find((x) => x.symbol === 'TOASO')!;
+    expect(r.quarterly.quarters.map((c) => c.q)).toEqual([1, 2, 3, 4]);
+    expect(r.quarterly.reported).toEqual(r.quarterly.quarters.filter((c) => c.reported).map((c) => c.q));
+    expect(r.quarterly.quarters.some((c) => !c.reported)).toBe(true);        // 4. çeyrek henüz yok
+    const y = r.quarterly.ytd.revenue!;
+    expect(y.prev).toBeGreaterThan(0);
+    expect(y.changeNominal).toBeCloseTo((y.value - y.prev!) / y.prev!, 9);
+    expect(qChange(y, 'usd')).toBe(y.changeUsd);
   });
 
   it('tutar kısaltması ve sıralama', () => {

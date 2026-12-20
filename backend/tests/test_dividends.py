@@ -3,7 +3,7 @@ from datetime import date
 from fastapi.testclient import TestClient
 
 from app.dividends import build_row, change, dividend_list, tone
-from app.models import CorporateAction, FinancialFact, PriceBar, Security
+from app.models import FxRate, CorporateAction, FinancialFact, PriceBar, Security
 
 
 def test_change_and_tone():
@@ -87,3 +87,35 @@ def test_all_rows_share_the_same_financial_years(s):
     assert all([c["year"] for c in r["financials"]] == [2023, 2024, 2025] for r in rows)
     b = next(r for r in rows if r["symbol"] == "BBB")
     assert b["financials"][-1]["ebitda"] is None
+
+
+def test_quarterly_block_uses_annual_minus_q4_when_prior_quarters_missing(s):
+    x = seed(s)
+    def q(metric, y, qq, v):
+        s.add(FinancialFact(security_id=x.id, metric=metric, period_end=date(y, qq * 3, 28 if qq in (1, 4) else 30),
+                            fiscal_year=y, value=v, value_usd=v / 30, currency="TRY", source="yahoo"))
+    for fy in (2024, 2025):
+        s.add(FinancialFact(security_id=x.id, metric="revenue", period_end=date(fy, 12, 31), fiscal_year=fy,
+                            value=1000.0 * (fy - 2023), value_usd=1000.0 * (fy - 2023) / 30, currency="TRY", source="yahoo"))
+    q("q_revenue", 2025, 3, 300); q("q_revenue", 2025, 4, 400)            # Yahoo yalnızca son çeyrekleri verir
+    q("q_revenue", 2026, 1, 500); q("q_revenue", 2026, 2, 600); q("q_revenue", 2026, 3, 700)
+    s.commit()
+    qb = dividend_list(s, date(2026, 12, 20))["rows"][0]["quarterly"]
+    assert qb["reported"] == [1, 2, 3] and qb["quarters"][3]["reported"] is False
+    assert qb["quarters"][2]["revenue"]["change_nominal"] == (700 - 300) / 300       # 3. çeyrek: doğrudan
+    assert qb["quarters"][0]["revenue"]["change_nominal"] is None                      # 1. çeyrek: geçen yıl çeyreği yok
+    ytd = qb["ytd"]["revenue"]
+    assert ytd["value"] == 1800 and ytd["prev"] == 2000 - 400                          # 9 ay = yıllık - 4. çeyrek
+    assert abs(ytd["change_nominal"] - (1800 - 1600) / 1600) < 1e-9
+
+
+def test_usd_uses_period_end_rate(s):
+    seed(s)
+    for d, r in [(date(2023, 12, 29), 30.0), (date(2024, 12, 31), 36.0), (date(2025, 12, 31), 45.0)]:
+        s.add(FxRate(base="USD", quote="TRY", day=d, rate=r))
+    s.commit()
+    fin = {f["year"]: f for f in dividend_list(s, date(2026, 12, 20))["rows"][0]["financials"]}
+    e24 = fin[2024]["ebitda"]
+    assert abs(e24["usd"] - 150 / 36) < 1e-9 and abs(e24["prev_usd"] - 100 / 30) < 1e-9
+    assert abs(e24["change_usd"] - ((150 / 36) / (100 / 30) - 1)) < 1e-9    # TL +%50 ama dolar +%25
+    assert e24["change_nominal"] == 0.5

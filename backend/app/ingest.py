@@ -1,6 +1,6 @@
 """Veri yükleme: kaynaklardan çekip veritabanına yazar. Her işlem tekrar çalıştırılabilir."""
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from sqlalchemy import delete, insert, select
 from sqlalchemy.orm import Session
@@ -124,11 +124,18 @@ def ensure_prices(s: Session, symbol: str, now: datetime | None = None) -> Secur
 
 # ---------------------------------------------------------------- finansallar
 def _write_facts(s: Session, security: Security, rows: list[dict], fx: FxTable) -> int:
-    rows = _add_derived(rows)
+    quarterly = [r for r in rows if r["metric"].startswith("q_")]
+    rows = _add_derived([r for r in rows if not r["metric"].startswith("q_")]) + quarterly
     s.execute(delete(FinancialFact).where(FinancialFact.security_id == security.id))
     payload = []
     for r in rows:
-        v_usd, v_try = fx.convert(r["metric"], r["value"], r.get("currency"), r["period_end"])
+        if r["metric"].startswith("q_"):   # çeyrek akışı: yalnızca o çeyreğin ortalama kuru
+            start, end, ccy = r["period_end"] - timedelta(days=91), r["period_end"], r.get("currency")
+            to_try, usd_try = fx.to_try_avg(ccy, start, end), fx.to_try_avg("USD", start, end)
+            v_try = r["value"] * to_try if to_try else None
+            v_usd = r["value"] if ccy == "USD" else (v_try / usd_try if v_try is not None and usd_try else None)
+        else:
+            v_usd, v_try = fx.convert(r["metric"], r["value"], r.get("currency"), r["period_end"])
         payload.append({
             "security_id": security.id, "metric": r["metric"], "period_end": r["period_end"],
             "fiscal_year": r["fiscal_year"], "value": r["value"], "currency": r.get("currency"),
@@ -228,6 +235,13 @@ def load_financials_bist(s: Session, security: Security, fx: FxTable) -> int:
     shares = [r for r in rows if r["metric"] == "shares_outstanding"]
     if shares:
         security.shares_outstanding = max(shares, key=lambda r: r["period_end"])["value"]
+    try:   # çeyreklik veri yoksa yıllık akış bozulmasın
+        for r in yahoo.quarterly_fundamentals(security.yahoo_symbol):
+            rows.append({"metric": r["metric"], "period_end": r["period_end"], "fiscal_year": r["period_end"].year,
+                         "value": r["value"], "currency": ccy, "source": "yahoo", "tag": "yahoo:quarterly",
+                         "quality_flag": None})
+    except FetchError as e:
+        _note(security, f"Çeyreklik veri alınamadı: {e}")
     return _write_facts(s, security, rows, fx)
 
 

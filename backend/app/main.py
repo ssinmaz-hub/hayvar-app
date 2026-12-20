@@ -134,7 +134,8 @@ def get_financials(symbol: str, currency: str = Query("original", pattern="^(ori
                    s: Session = Depends(get_session), user=Depends(current_user)):
     """Yıllara göre tablo. Kaç yıl görüleceği planın `history_years` limitine bağlıdır."""
     x = _get_security(s, symbol)
-    facts = list(s.scalars(select(FinancialFact).where(FinancialFact.security_id == x.id)))
+    facts = list(s.scalars(select(FinancialFact).where(FinancialFact.security_id == x.id,
+                                                      ~FinancialFact.metric.startswith("q_"))))
     years = sorted({f.fiscal_year for f in facts}, reverse=True)
     limit = P.feature_limit(s, user, "history_years")
     visible = years if limit is None else years[:limit]

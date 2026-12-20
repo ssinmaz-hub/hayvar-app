@@ -108,3 +108,34 @@ def annual_fundamentals(yahoo_sym: str) -> list[dict]:
                             "value": float(x["reportedValue"]["raw"]),
                             "label_currency": x.get("currencyCode")})
     return out
+
+
+QUARTERLY_METRICS: dict[str, list[str]] = {
+    "q_revenue": ["TotalRevenue", "OperatingRevenue"],
+    "q_ebitda": ["EBITDA", "NormalizedEBITDA"],
+    "q_net_income": ["NetIncomeCommonStockholders", "NetIncome"],
+}
+
+
+def quarterly_fundamentals(yahoo_sym: str) -> list[dict]:
+    """Üç aylık (3M) tek çeyrek değerleri: [{metric, period_end, value, label_currency}]"""
+    types = sorted({f"quarterly{t}" for ts in QUARTERLY_METRICS.values() for t in ts})
+    now = int(datetime.now(timezone.utc).timestamp())
+    r = get(TIMESERIES.format(sym=yahoo_sym), headers=HEADERS,
+            params={"type": ",".join(types), "period1": 1451606400, "period2": now})
+    by_type: dict[str, list] = {}
+    for res in (r.json().get("timeseries") or {}).get("result") or []:
+        t = res["meta"]["type"][0]
+        by_type[t] = [x for x in (res.get(t) or []) if x and x.get("periodType") == "3M"]
+    out = []
+    for metric, candidates in QUARTERLY_METRICS.items():
+        seen: set[str] = set()
+        for t in candidates:
+            for x in by_type.get(f"quarterly{t}", []):
+                d = x["asOfDate"]
+                if d in seen or x.get("reportedValue", {}).get("raw") is None:
+                    continue
+                seen.add(d)
+                out.append({"metric": metric, "period_end": date.fromisoformat(d),
+                            "value": float(x["reportedValue"]["raw"]), "label_currency": x.get("currencyCode")})
+    return out

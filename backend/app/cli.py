@@ -33,9 +33,9 @@ def report(s) -> None:
     q = (select(Security.market, Security.symbol, Security.name, Security.last_price, Security.price_currency,
                 Security.reporting_currency, Security.data_notes,
                 select(func.count(PriceBar.id)).where(PriceBar.security_id == Security.id).scalar_subquery(),
-                select(func.min(FinancialFact.fiscal_year)).where(FinancialFact.security_id == Security.id)
+                select(func.min(FinancialFact.fiscal_year)).where(FinancialFact.security_id == Security.id, ~FinancialFact.metric.startswith("q_"))
                 .scalar_subquery(),
-                select(func.max(FinancialFact.fiscal_year)).where(FinancialFact.security_id == Security.id)
+                select(func.max(FinancialFact.fiscal_year)).where(FinancialFact.security_id == Security.id, ~FinancialFact.metric.startswith("q_"))
                 .scalar_subquery())
          .where(Security.prices_updated_at.is_not(None)).order_by(Security.market.desc(), Security.symbol))
     print(f"{'Piyasa':6} {'Kod':6} {'Son fiyat':>12} {'Rapor':5} {'Fiyat günü':>10} {'Finansal yıllar':>15}  Not")

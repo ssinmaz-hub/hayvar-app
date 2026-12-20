@@ -10,39 +10,60 @@ import { formatCompact } from '../format';
 
 export interface DividendPayment { date: ISODate; amount: number; price: number | null; yield: number | null }
 export interface DividendYear { year: number; payments: DividendPayment[]; yield: number | null; total: number }
+/** usd: dönem sonu (yıl / çeyrek sonu) kuruyla ABD doları karşılığı; prev: önceki dönem */
 export interface FinMetric {
-  value: number; usd: number | null;
+  value: number; usd: number | null; prev: number | null; prevUsd: number | null;
   changeNominal: number | null; changeUsd: number | null;
 }
 export interface FinCell {
   year: number; ebitda: FinMetric | null; netIncome: FinMetric | null;
   toneNominal: number | null; toneUsd: number | null;
 }
+export type QMetric = FinMetric;
+export interface QuarterCell {
+  q: 1 | 2 | 3 | 4; reported: boolean; revenue: QMetric | null; ebitda: QMetric | null; netIncome: QMetric | null;
+  toneNominal: number | null; toneUsd: number | null;
+}
+export interface YtdCell { revenue: QMetric | null; ebitda: QMetric | null; netIncome: QMetric | null; toneNominal: number | null; toneUsd: number | null }
+/** Bu yılın çeyrekleri ve açıklanan çeyreklerin toplamının geçen yılın aynı dönemiyle karşılaştırması */
+export interface QuarterlyBlock { year: number; reported: number[]; quarters: QuarterCell[]; ytd: YtdCell }
+
 export interface DividendRow {
   symbol: string; name: string | null; price: number | null; priceDay: ISODate | null;
-  currency: string; years: DividendYear[]; paidYears: number;
+  currency: string; years: DividendYear[]; paidYears: number; lastPaidYear: number | null;
   avgYield: number; avgPaidYield: number | null; lastYield: number | null;
-  financials: FinCell[]; ebitdaNote: string | null;
+  financials: FinCell[]; ebitdaNote: string | null; quarterly: QuarterlyBlock;
 }
 export interface DividendList {
   asOf: ISODate; years: number[]; source: string; disclaimer: string; rows: DividendRow[];
 }
 
 const metric = (m: any): FinMetric | null => m ? {
-  value: m.value, usd: m.usd ?? null, changeNominal: m.change_nominal ?? null, changeUsd: m.change_usd ?? null,
+  value: m.value, usd: m.usd ?? null, prev: m.prev ?? null, prevUsd: m.prev_usd ?? null,
+  changeNominal: m.change_nominal ?? null, changeUsd: m.change_usd ?? null,
 } : null;
+const qm = metric;
 
 export function parseDividendList(raw: Record<string, any>): DividendList {
   return {
     asOf: raw.as_of, years: raw.years, source: raw.source, disclaimer: raw.disclaimer ?? '',
     rows: (raw.rows ?? []).map((r: any): DividendRow => ({
       symbol: r.symbol, name: r.name ?? null, price: r.price ?? null, priceDay: r.price_day ?? null,
-      currency: r.currency, paidYears: r.paid_years, avgYield: r.avg_yield, avgPaidYield: r.avg_paid_yield ?? null,
+      currency: r.currency, paidYears: r.paid_years, lastPaidYear: r.last_paid_year ?? null, avgYield: r.avg_yield, avgPaidYield: r.avg_paid_yield ?? null,
       lastYield: r.last_yield ?? null, ebitdaNote: r.ebitda_note ?? null,
       years: r.years.map((y: any): DividendYear => ({
         year: y.year, yield: y.yield ?? null, total: y.total,
         payments: y.payments.map((p: any): DividendPayment => ({ date: p.date, amount: p.amount, price: p.price ?? null, yield: p.yield ?? null })),
       })),
+      quarterly: {
+        year: r.quarterly.year, reported: r.quarterly.reported,
+        quarters: r.quarterly.quarters.map((c: any): QuarterCell => ({
+          q: c.q, reported: c.reported, revenue: qm(c.revenue), ebitda: qm(c.ebitda), netIncome: qm(c.net_income),
+          toneNominal: c.tone_nominal ?? null, toneUsd: c.tone_usd ?? null,
+        })),
+        ytd: { revenue: qm(r.quarterly.ytd.revenue), ebitda: qm(r.quarterly.ytd.ebitda), netIncome: qm(r.quarterly.ytd.net_income),
+          toneNominal: r.quarterly.ytd.tone_nominal ?? null, toneUsd: r.quarterly.ytd.tone_usd ?? null },
+      },
       financials: r.financials.map((c: any): FinCell => ({
         year: c.year, ebitda: metric(c.ebitda), netIncome: metric(c.net_income),
         toneNominal: c.tone_nominal ?? null, toneUsd: c.tone_usd ?? null,
@@ -52,6 +73,11 @@ export function parseDividendList(raw: Record<string, any>): DividendList {
 }
 
 export type TrendBasis = 'usd' | 'nominal';
+export const qTone = (c: { toneNominal: number | null; toneUsd: number | null }, basis: TrendBasis): number | null =>
+  (basis === 'usd' ? c.toneUsd : c.toneNominal);
+export const metricChange = (m: FinMetric | null, basis: TrendBasis): number | null => (m ? (basis === 'usd' ? m.changeUsd : m.changeNominal) : null);
+export const qChange = (m: QMetric | null, basis: TrendBasis): number | null => (m ? (basis === 'usd' ? m.changeUsd : m.changeNominal) : null);
+
 export const cellTone = (c: FinCell, basis: TrendBasis): number | null => (basis === 'usd' ? c.toneUsd : c.toneNominal);
 
 /**
@@ -68,6 +94,11 @@ export function trendTint(tone: number | null): { bg: string; fg: string; label:
 }
 
 const SYMBOL: Record<string, string> = { TRY: '₺', USD: '$', EUR: '€' };
+/** ABD doları karşılığı: 403261234 -> "$403,26 Mn" */
+export function compactUsd(value: number): string {
+  return `${value < 0 ? '-' : ''}$${formatCompact(Math.abs(value))}`;
+}
+
 /** 627466895000 TRY -> "627,47 Mr ₺"; zarar "-1,2 Mr ₺" */
 export function compactMoney(value: number, currency: string): string {
   return `${formatCompact(value)} ${SYMBOL[currency] ?? currency}`;

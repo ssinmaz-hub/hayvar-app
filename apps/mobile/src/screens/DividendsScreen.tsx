@@ -6,7 +6,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
-  cellTone, compactMoney, FeatureLockedError, formatMoney, formatPercent, formatTRDate, formatTRNumber,
+  cellTone, compactMoney, compactUsd, qChange, qTone, type QMetric, type QuarterlyBlock, FeatureLockedError, formatMoney, formatPercent, formatTRDate, formatTRNumber,
   sortDividendRows, trendTint, type DividendList, type DividendRow, type DividendSort, type FinCell, type TrendBasis,
 } from '@hayvar/core';
 import { Card, Chip, Disclaimer, Notice, Segmented } from '../components/ui';
@@ -14,7 +14,7 @@ import { colors, font, radius, space } from '../theme';
 import { providers } from '../services/data';
 import { log } from '../services/logger';
 
-const W = { sym: 132, year: 118, fin: 128 };
+const W = { sym: 132, year: 118, fin: 176, qtr: 196, ytd: 214 };
 const SORTS: { key: DividendSort; label: string }[] = [
   { key: 'avg', label: '5 yıl ortalama verim' }, { key: 'last', label: 'Son yıl verimi' },
   { key: 'years', label: 'Düzenli ödeyenler' }, { key: 'name', label: 'Koda göre' },
@@ -38,6 +38,10 @@ export function DividendsScreen() {
     return () => { alive = false; };
   }, []);
 
+  const qYear = list?.rows[0]?.quarterly.year ?? new Date().getFullYear();
+  // Çoğu şirketin açıkladığı çeyrek sayısına göre: 9 aylık ya da yıllık toplam
+  const nRep = useMemo(() => { const c = (list?.rows ?? []).map((r) => r.quarterly.reported.length); return c.length ? Math.max(...c) : 0; }, [list]);
+  const ytdHead = nRep >= 4 ? `${qYear} yıllık toplam` : `${qYear} ${nRep * 3} aylık toplam`;
   const rows = useMemo(() => (list ? sortDividendRows(list.rows, sort) : []), [list, sort]);
   const finYears = useMemo(() => {
     const ys = new Set<number>();
@@ -78,14 +82,16 @@ export function DividendsScreen() {
           <View style={st.headRow}>
             <Text style={[st.head, { width: W.sym }]}>Hisse</Text>
             {list.years.map((y) => <Text key={y} style={[st.head, { width: W.year }]}>{y}{y === Number(list.asOf.slice(0, 4)) ? ' (yıl içi)' : ''}{'\n'}temettü · verim</Text>)}
-            {finYears.map((y) => <Text key={y} style={[st.head, { width: W.fin }]}>{y}{'\n'}FAVÖK / net kâr</Text>)}
+            {finYears.map((y) => <Text key={y} style={[st.head, { width: W.fin }]}>{y}{'\n'}FAVÖK / net kâr · önceki yıla göre</Text>)}
+            {[1, 2, 3, 4].map((q) => <Text key={q} style={[st.head, st.headQ, { width: W.qtr }]}>{qYear} · {q}. çeyrek{'\n'}ciro / FAVÖK / net kâr</Text>)}
+            <Text style={[st.head, st.headQ, { width: W.ytd }]}>{ytdHead}{'\n'}geçen yılın aynı dönemine göre</Text>
           </View>
           {rows.map((r) => <StockRow key={r.symbol} r={r} years={list.years} finYears={finYears} basis={basis} />)}
         </View>
       </ScrollView>
       <Disclaimer text={list.disclaimer} />
       <Text style={st.note}>
-        Yıllık verim = o yıldaki her temettünün (hisse başı brüt tutar ÷ ödeme öncesi son kapanış) ortalaması. 5 yıl ortalaması,
+        Dolar karşılıkları, her dönemin sonundaki (yıl sonu / çeyrek sonu) USD/TRY kuruyla hesaplanır ve dolar bazlı renk ölçütü bunları karşılaştırır. Çeyrek sütunları o yılın açıklanan çeyreklerini gösterir; yüzde, önceki yılın aynı çeyreğine göredir. Kaynak yalnızca son çeyrekleri verdiği için önceki yılın çeyreği yoksa değişim boş kalır; toplam sütununda geçen yılın aynı dönemi, yıllık değerden açıklanmamış çeyrek çıkarılarak bulunur. Yıllık verim = o yıldaki her temettünün (hisse başı brüt tutar ÷ ödeme öncesi son kapanış) ortalaması. 5 yıl ortalaması,
         temettü dağıtılmayan yılları %0 sayar. Fiyat ve tutarlar bedelsiz bölünmeye göre düzeltilmiş seridir. Finansal tutarlar
         şirketin raporlama para birimindedir; bankalarda FAVÖK gösterilmez.
       </Text>
@@ -100,6 +106,8 @@ function StockRow({ r, years, finYears, basis }: { r: DividendRow; years: number
         <Text style={st.symbol}>{r.symbol}</Text>
         <Text style={st.name} numberOfLines={2}>{r.name ?? ''}</Text>
         <Text style={st.meta}>{r.paidYears}/{years.length} yıl · ort. {formatPercent(r.avgYield)}</Text>
+        {r.lastPaidYear !== null && r.lastPaidYear < years[years.length - 1]! - 1
+          ? <Text style={st.warnMeta}>Kaynakta son temettü kaydı {r.lastPaidYear}; sonrası eksik olabilir</Text> : null}
       </View>
       {years.map((y) => {
         const d = r.years.find((x) => x.year === y);
@@ -115,11 +123,29 @@ function StockRow({ r, years, finYears, basis }: { r: DividendRow; years: number
                 ))}
                 {d.payments.length > 1 ? <Text style={st.meta}>{d.payments.length} temettü, ortalama</Text> : null}
               </>
-            ) : <Text style={st.none}>–</Text>}
+            ) : <Text style={st.none}>kayıt yok</Text>}
           </View>
         );
       })}
       {finYears.map((y) => <FinCellView key={y} c={r.financials.find((x) => x.year === y)} currency={r.currency} basis={basis} />)}
+      {r.quarterly.quarters.map((c) => <QuarterCellView key={c.q} c={c} currency={r.currency} basis={basis} />)}
+      <YtdCellView b={r.quarterly} currency={r.currency} basis={basis} />
+    </View>
+  );
+}
+
+const arrow = (v: number | null) => (v === null ? '' : v > 0 ? '▲' : v < 0 ? '▼' : '▬');
+const pct = (v: number | null) => (v === null ? '' : formatPercent(Math.abs(v), { decimals: 0 }));   // yön ok işaretinde
+const chg = (v: number | null) => (v === null ? '' : ` ${arrow(v)} ${pct(v)}`);
+
+/** Bir kalem: üstte raporlama para biriminde tutar ve önceki döneme göre değişim, altında dönem sonu kuruyla dolar karşılığı. */
+function MetricBlock({ label, m, currency, color, first }: { label: string; m: QMetric | null; currency: string; color: string; first: boolean }) {
+  return (
+    <View style={first ? undefined : st.finBottom}>
+      <Text style={[st.fin, { color }]}>{label} {m ? compactMoney(m.value, currency) : '–'}{m ? chg(m.changeNominal) : ''}</Text>
+      {m && currency !== 'USD' ? (
+        <Text style={[st.usd, { color }]}>{m.usd === null ? '$ –' : compactUsd(m.usd)}{chg(m.changeUsd)}</Text>
+      ) : null}
     </View>
   );
 }
@@ -127,18 +153,52 @@ function StockRow({ r, years, finYears, basis }: { r: DividendRow; years: number
 function FinCellView({ c, currency, basis }: { c: FinCell | undefined; currency: string; basis: TrendBasis }) {
   if (!c) return <View style={[st.cell, { width: W.fin }]}><Text style={st.none}>–</Text></View>;
   const tint = trendTint(cellTone(c, basis));
-  const chg = (v: number | null | undefined) => (v === null || v === undefined ? '' : v > 0 ? ' ▲' : v < 0 ? ' ▼' : ' ▬');
-  const m = (x: typeof c.ebitda) => (x ? x.value : null);
-  const dir = (x: typeof c.ebitda) => (x ? (basis === 'usd' ? x.changeUsd : x.changeNominal) : null);
   return (
     <View style={[st.cell, { width: W.fin, backgroundColor: tint.bg }]} accessibilityLabel={`${c.year}: ${tint.label}`}>
-      <Text style={[st.fin, { color: tint.fg }]}>{m(c.ebitda) === null ? 'FAVÖK –' : `${compactMoney(m(c.ebitda)!, currency)}${chg(dir(c.ebitda))}`}</Text>
-      <Text style={[st.fin, st.finBottom, { color: tint.fg }]}>{m(c.netIncome) === null ? 'Net kâr –' : `${compactMoney(m(c.netIncome)!, currency)}${chg(dir(c.netIncome))}`}</Text>
+      <MetricBlock label="FAVÖK" m={c.ebitda} currency={currency} color={tint.fg} first />
+      <MetricBlock label="Net kâr" m={c.netIncome} currency={currency} color={tint.fg} first={false} />
     </View>
   );
 }
 
+function QuarterCellView({ c, currency, basis }: { c: QuarterlyBlock['quarters'][number]; currency: string; basis: TrendBasis }) {
+  if (!c.reported) return <View style={[st.cell, { width: W.qtr }]}><Text style={st.none}>açıklanmadı</Text></View>;
+  const tint = trendTint(qTone(c, basis));
+  const hasYoy = [c.revenue, c.ebitda, c.netIncome].some((m) => m && m.changeNominal !== null);
+  return (
+    <View style={[st.cell, { width: W.qtr, backgroundColor: tint.bg }]} accessibilityLabel={`${c.q}. çeyrek: ${tint.label}`}>
+      <MetricBlock label="Ciro" m={c.revenue} currency={currency} color={tint.fg} first />
+      <MetricBlock label="FAVÖK" m={c.ebitda} currency={currency} color={tint.fg} first={false} />
+      <MetricBlock label="Net kâr" m={c.netIncome} currency={currency} color={tint.fg} first={false} />
+      {!hasYoy ? <Text style={[st.meta, { color: tint.fg }]}>geçen yıl çeyreği yok</Text> : null}
+    </View>
+  );
+}
+
+function YtdCellView({ b, currency, basis }: { b: QuarterlyBlock; currency: string; basis: TrendBasis }) {
+  const y = b.ytd;
+  if (!b.reported.length || (!y.revenue && !y.ebitda && !y.netIncome)) {
+    return <View style={[st.cell, { width: W.ytd }]}><Text style={st.none}>karşılaştırma yok</Text></View>;
+  }
+  const tint = trendTint(qTone(y, basis));
+  return (
+    <View style={[st.cell, { width: W.ytd, backgroundColor: tint.bg }]} accessibilityLabel={`${ytdTitle(b)}: ${tint.label}`}>
+      <MetricBlock label="Ciro" m={y.revenue} currency={currency} color={tint.fg} first />
+      <MetricBlock label="FAVÖK" m={y.ebitda} currency={currency} color={tint.fg} first={false} />
+      <MetricBlock label="Net kâr" m={y.netIncome} currency={currency} color={tint.fg} first={false} />
+      <Text style={[st.meta, { color: tint.fg }]}>geçen yıl aynı dönem: {y.revenue?.prev != null ? compactMoney(y.revenue.prev, currency) : '–'} ciro</Text>
+    </View>
+  );
+}
+
+/** 4 çeyrek açıklandıysa yıllık, değilse "9 aylık" gibi */
+export function ytdTitle(b: QuarterlyBlock): string {
+  const n = b.reported.length;
+  return n >= 4 ? `${b.year} yıllık toplam` : `${b.year} ${n * 3} aylık toplam`;
+}
+
 const st = StyleSheet.create({
+  headQ: { backgroundColor: '#DCEBF5' },
   wrap: { padding: space.l, gap: space.m },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   pad: { padding: space.l },
@@ -161,6 +221,8 @@ const st = StyleSheet.create({
   pay: { fontSize: 11, color: colors.muted },
   none: { fontSize: font.m, color: colors.muted, textAlign: 'center' },
   fin: { fontSize: 12, fontWeight: '700' },
+  usd: { fontSize: 11, fontWeight: '600', opacity: 0.85 },
+  warnMeta: { fontSize: 10, color: colors.warn, marginTop: 2 },
   finBottom: { marginTop: space.xs, paddingTop: space.xs, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(0,0,0,0.15)' },
   note: { fontSize: 11, color: colors.muted },
 });

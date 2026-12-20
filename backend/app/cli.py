@@ -1,0 +1,71 @@
+"""Komut satırı.
+
+  python -m app.cli init                         # tabloları ve varsayılan planları oluştur
+  python -m app.cli load --us AAPL,MSFT --bist THYAO,ASELS
+  python -m app.cli load --bist-all              # BIST başlangıç listesinin tamamı
+  python -m app.cli us-universe                  # tüm ABD hisse listesini ekle (veri çekmeden)
+  python -m app.cli fx                           # kurları yenile
+  python -m app.cli report                       # yüklenen verinin özeti
+"""
+import argparse
+
+from sqlalchemy import func, select
+
+from .data.universe import BIST_START
+from .db import SessionLocal, init_db
+from .ingest import load_fx, load_symbols, load_us_universe
+from .models import FinancialFact, PriceBar, Security
+from .plans import seed_plans
+
+
+def _split(v: str | None) -> list[str]:
+    return [x.strip().upper() for x in (v or "").split(",") if x.strip()]
+
+
+def report(s) -> None:
+    q = (select(Security.market, Security.symbol, Security.name, Security.last_price, Security.price_currency,
+                Security.reporting_currency, Security.data_notes,
+                select(func.count(PriceBar.id)).where(PriceBar.security_id == Security.id).scalar_subquery(),
+                select(func.min(FinancialFact.fiscal_year)).where(FinancialFact.security_id == Security.id)
+                .scalar_subquery(),
+                select(func.max(FinancialFact.fiscal_year)).where(FinancialFact.security_id == Security.id)
+                .scalar_subquery())
+         .where(Security.prices_updated_at.is_not(None)).order_by(Security.market.desc(), Security.symbol))
+    print(f"{'Piyasa':6} {'Kod':6} {'Son fiyat':>12} {'Rapor':5} {'Fiyat günü':>10} {'Finansal yıllar':>15}  Not")
+    for m, sym, name, px, pc, rc, notes, nbars, y0, y1 in s.execute(q):
+        yrs = f"{y0}–{y1}" if y0 else "-"
+        print(f"{m:6} {sym:6} {px or 0:>9,.2f} {pc:3} {rc or '-':5} {nbars:>10} {yrs:>15}  "
+              f"{(notes or '').splitlines()[0][:70] if notes else ''}")
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(prog="app.cli")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("init")
+    lp = sub.add_parser("load")
+    lp.add_argument("--us")
+    lp.add_argument("--bist")
+    lp.add_argument("--bist-all", action="store_true")
+    sub.add_parser("us-universe")
+    sub.add_parser("fx")
+    sub.add_parser("report")
+    a = p.parse_args()
+
+    init_db()
+    with SessionLocal() as s:
+        seed_plans(s)
+        if a.cmd == "init":
+            print("Tablolar ve varsayılan planlar hazır.")
+        elif a.cmd == "load":
+            bist = BIST_START if a.bist_all else _split(a.bist)
+            load_symbols(s, _split(a.us), bist)
+        elif a.cmd == "us-universe":
+            print(f"{load_us_universe(s)} ABD hissesi listeye eklendi.")
+        elif a.cmd == "fx":
+            load_fx(s)
+        elif a.cmd == "report":
+            report(s)
+
+
+if __name__ == "__main__":
+    main()

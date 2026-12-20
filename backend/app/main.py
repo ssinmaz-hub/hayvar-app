@@ -1,0 +1,249 @@
+"""HTTP API.  Çalıştırma:  uvicorn app.main:app --reload
+
+Test ortamında kullanıcı, `X-User-Id` başlığıyla seçilir (giriş sistemi Adım 5'te gelecek).
+Başlık yoksa varsayılan plan (Ücretsiz) uygulanır. Yönetici uçları `X-Admin-Token` ister.
+"""
+from contextlib import asynccontextmanager
+from datetime import date
+
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
+from pydantic import BaseModel
+from sqlalchemy import func, or_, select
+from sqlalchemy.orm import Session
+
+from . import plans as P
+from .config import ADMIN_TOKEN
+from .db import SessionLocal, get_session, init_db
+from .models import FinancialFact, Plan, PriceBar, Security, User
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    init_db()
+    with SessionLocal() as s:
+        P.seed_plans(s)
+    yield
+
+
+app = FastAPI(title="Hayvar API", version="0.1.0", lifespan=lifespan)
+
+
+# ---------------------------------------------------------------- kullanıcı / yetki
+class _Anon:
+    """Giriş yapmamış ziyaretçi: varsayılan planın yetkileri."""
+    def __init__(self, plan_id: int):
+        self.id, self.plan_id, self.is_admin = None, plan_id, False
+
+
+def current_user(s: Session = Depends(get_session), x_user_id: int | None = Header(None)):
+    if x_user_id is not None:
+        u = s.get(User, x_user_id)
+        if not u:
+            raise HTTPException(401, "Kullanıcı bulunamadı")
+        return u
+    plan = s.scalars(select(Plan).where(Plan.is_default)).first()
+    return _Anon(plan.id)
+
+
+def require_feature(key: str):
+    def dep(s: Session = Depends(get_session), user=Depends(current_user)):
+        if not P.has_feature(s, user, key):
+            raise HTTPException(403, {"error": "plan_required", "feature": key,
+                                      "message": "Bu özellik planınızda yok"})
+        return user
+    return dep
+
+
+def require_admin(x_admin_token: str | None = Header(None)):
+    if x_admin_token != ADMIN_TOKEN:
+        raise HTTPException(401, "Yönetici anahtarı gerekli")
+
+
+# ---------------------------------------------------------------- piyasa verisi
+@app.get("/api/health")
+def health(s: Session = Depends(get_session)):
+    return {"ok": True, "securities": s.scalar(select(func.count(Security.id))),
+            "with_prices": s.scalar(select(func.count(Security.id)).where(Security.last_price.is_not(None)))}
+
+
+def _security_out(x: Security) -> dict:
+    mcap = x.last_price * x.shares_outstanding if x.last_price and x.shares_outstanding else None
+    return {"symbol": x.symbol, "name": x.name, "market": x.market, "exchange": x.exchange,
+            "price": x.last_price, "price_date": x.last_price_date, "price_currency": x.price_currency,
+            "reporting_currency": x.reporting_currency, "shares_outstanding": x.shares_outstanding,
+            "market_cap": mcap, "notes": [n for n in (x.data_notes or "").split("\n") if n]}
+
+
+@app.get("/api/securities")
+def list_securities(market: str | None = None, q: str | None = None, with_data: bool = True,
+                    limit: int = Query(50, le=500), s: Session = Depends(get_session)):
+    stmt = select(Security).where(Security.is_active)
+    if market:
+        stmt = stmt.where(Security.market == market.upper())
+    if q:
+        stmt = stmt.where(or_(Security.symbol.ilike(f"{q}%"), Security.name.ilike(f"%{q}%")))
+    if with_data:
+        stmt = stmt.where(Security.last_price.is_not(None))
+    return [_security_out(x) for x in s.scalars(stmt.order_by(Security.symbol).limit(limit))]
+
+
+def _get_security(s: Session, symbol: str) -> Security:
+    x = s.scalars(select(Security).where(Security.symbol == symbol.upper())).one_or_none()
+    if not x:
+        raise HTTPException(404, "Hisse bulunamadı")
+    return x
+
+
+@app.get("/api/securities/{symbol}")
+def get_security(symbol: str, s: Session = Depends(get_session)):
+    return _security_out(_get_security(s, symbol))
+
+
+@app.get("/api/securities/{symbol}/prices")
+def get_prices(symbol: str, start: date | None = None, s: Session = Depends(get_session),
+               _user=Depends(require_feature("prices"))):
+    x = _get_security(s, symbol)
+    stmt = select(PriceBar).where(PriceBar.security_id == x.id)
+    if start:
+        stmt = stmt.where(PriceBar.day >= start)
+    return [{"day": b.day, "open": b.open, "high": b.high, "low": b.low, "close": b.close,
+             "adj_close": b.adj_close, "volume": b.volume}
+            for b in s.scalars(stmt.order_by(PriceBar.day))]
+
+
+@app.get("/api/securities/{symbol}/financials")
+def get_financials(symbol: str, currency: str = Query("original", pattern="^(original|USD|TRY)$"),
+                   s: Session = Depends(get_session), user=Depends(current_user)):
+    """Yıllara göre tablo. Kaç yıl görüleceği planın `history_years` limitine bağlıdır."""
+    x = _get_security(s, symbol)
+    facts = list(s.scalars(select(FinancialFact).where(FinancialFact.security_id == x.id)))
+    years = sorted({f.fiscal_year for f in facts}, reverse=True)
+    limit = P.feature_limit(s, user, "history_years")
+    visible = years if limit is None else years[:limit]
+    table: dict[int, dict] = {y: {} for y in visible}
+    flags = []
+    for f in facts:
+        if f.fiscal_year not in table:
+            continue
+        v = {"original": f.value, "USD": f.value_usd, "TRY": f.value_try}[currency]
+        if f.currency is None:  # adet kalemleri çevrilmez
+            v = f.value
+        table[f.fiscal_year][f.metric] = v
+        if f.quality_flag:
+            flags.append({"year": f.fiscal_year, "metric": f.metric, "flag": f.quality_flag})
+    return {"symbol": x.symbol,
+            "currency": x.reporting_currency if currency == "original" else currency,
+            "years": visible, "hidden_years": len(years) - len(visible),
+            "rows": table, "quality_flags": flags}
+
+
+# ---------------------------------------------------------------- planlar (herkese açık)
+@app.get("/api/plans")
+def public_plans(s: Session = Depends(get_session)):
+    m = P.matrix(s)
+    m["plans"] = [p for p in m["plans"] if p["is_active"]]
+    return m
+
+
+@app.get("/api/me/entitlements")
+def my_entitlements(s: Session = Depends(get_session), user=Depends(current_user)):
+    m = P.matrix(s)
+    plan = s.get(Plan, user.plan_id)
+    return {"plan": plan.key, "features": {f["key"]: f["plans"][plan.key] for f in m["features"]}}
+
+
+# ---------------------------------------------------------------- yönetici
+admin = Depends(require_admin)
+
+
+class CellIn(BaseModel):
+    enabled: bool | None = None
+    limit: int | None = None
+    unlimited: bool = False  # True: limit kaldırılır
+
+
+class MoveIn(BaseModel):
+    from_plan: str
+
+
+class UserPlanIn(BaseModel):
+    plan: str
+
+
+class PlanIn(BaseModel):
+    name: str | None = None
+    description: str | None = None
+    price_monthly: float | None = None
+    price_yearly: float | None = None
+    currency: str | None = None
+    is_active: bool | None = None
+
+
+class UserIn(BaseModel):
+    email: str
+    name: str | None = None
+    plan: str = "free"
+    is_admin: bool = False
+
+
+@app.get("/api/admin/matrix", dependencies=[admin])
+def admin_matrix(s: Session = Depends(get_session)):
+    return P.matrix(s)
+
+
+@app.put("/api/admin/plans/{plan_key}/features/{feature_key}", dependencies=[admin])
+def admin_set_cell(plan_key: str, feature_key: str, body: CellIn, s: Session = Depends(get_session)):
+    kwargs = {"enabled": body.enabled}
+    if body.unlimited:
+        kwargs["limit_value"] = None
+    elif body.limit is not None:
+        kwargs["limit_value"] = body.limit
+    try:
+        P.set_plan_feature(s, plan_key, feature_key, **kwargs)
+    except Exception:
+        raise HTTPException(404, "Plan veya özellik bulunamadı")
+    return P.matrix(s)
+
+
+@app.post("/api/admin/features/{feature_key}/move", dependencies=[admin])
+def admin_move(feature_key: str, body: MoveIn, s: Session = Depends(get_session)):
+    """Tek tık: özelliği seçilen plandan itibaren aç, alt planlardan kaldır."""
+    try:
+        P.move_feature(s, feature_key, body.from_plan)
+    except Exception:
+        raise HTTPException(404, "Plan veya özellik bulunamadı")
+    return P.matrix(s)
+
+
+@app.put("/api/admin/plans/{plan_key}", dependencies=[admin])
+def admin_update_plan(plan_key: str, body: PlanIn, s: Session = Depends(get_session)):
+    plan = s.scalars(select(Plan).where(Plan.key == plan_key)).one_or_none()
+    if not plan:
+        raise HTTPException(404, "Plan bulunamadı")
+    for k, v in body.model_dump(exclude_none=True).items():
+        setattr(plan, k, v)
+    s.commit()
+    return P.matrix(s)
+
+
+@app.post("/api/admin/users", dependencies=[admin])
+def admin_create_user(body: UserIn, s: Session = Depends(get_session)):
+    plan = s.scalars(select(Plan).where(Plan.key == body.plan)).one_or_none()
+    if not plan:
+        raise HTTPException(404, "Plan bulunamadı")
+    u = User(email=body.email, name=body.name, plan_id=plan.id, is_admin=body.is_admin)
+    s.add(u)
+    s.commit()
+    return {"id": u.id, "email": u.email, "plan": plan.key}
+
+
+@app.put("/api/admin/users/{user_id}/plan", dependencies=[admin])
+def admin_set_user_plan(user_id: int, body: UserPlanIn, s: Session = Depends(get_session)):
+    """Test ortamında ödeme olmadan kullanıcının planını değiştirir."""
+    u = s.get(User, user_id)
+    plan = s.scalars(select(Plan).where(Plan.key == body.plan)).one_or_none()
+    if not u or not plan:
+        raise HTTPException(404, "Kullanıcı veya plan bulunamadı")
+    u.plan_id = plan.id
+    s.commit()
+    return {"id": u.id, "plan": plan.key}
